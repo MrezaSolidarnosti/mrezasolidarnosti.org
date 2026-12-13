@@ -661,7 +661,23 @@ $container->set(TagAwareAdapter::class, function() use ($container) {
 });
 
 $container->set(EntityManagerInterface::class, function() use ($container) {
-    $config = ORMSetup::createAttributeMetadataConfiguration(
+    $isDevMode = !\Solidarity\Core\Environment::isProduction();
+
+    // Outside dev mode Doctrine keeps entity mappings in a persistent cache (APCu, else
+    // Memcached, else Redis) under a namespace derived from this seed, and nothing ever
+    // clears it. With a fixed seed a deploy that adds a column keeps the old mapping: the new
+    // property is silently skipped on save and never hydrated (Donor::$affectedByBarich
+    // "saved" fine and was gone on reload). So the seed follows our entity files and
+    // composer.lock (vendor entities) - any change to either starts a fresh namespace.
+    $cacheSeed = null;
+    if (!$isDevMode) {
+        $cacheSeed = (string) @filemtime(APP_PATH . '/composer.lock');
+        foreach (glob(APP_PATH . '/packages/*/src/Entity/*.php') ?: [] as $entityFile) {
+            $cacheSeed .= '|' . $entityFile . ':' . filemtime($entityFile) . ':' . filesize($entityFile);
+        }
+    }
+
+    $config = ORMSetup::createAttributeMetadataConfig(
         paths: [
             APP_PATH . "/packages/Delegate/src/Entity",
             APP_PATH . "/packages/Donor/src/Entity",
@@ -683,8 +699,13 @@ $container->set(EntityManagerInterface::class, function() use ($container) {
             APP_PATH . "/vendor/dj_avolak/skeletor/src/Translator",
             APP_PATH . '/vendor/dj_avolak/skeletor/src/ThemeSettings',
         ],
-        isDevMode: !\Solidarity\Core\Environment::isProduction(),
+        isDevMode: $isDevMode,
+        cacheNamespaceSeed: $cacheSeed,
     );
+    // createAttributeMetadataConfig() leaves these unset; keep what the deprecated
+    // createAttributeMetadataConfiguration() used to set.
+    $config->setProxyDir(sys_get_temp_dir());
+    $config->setProxyNamespace('DoctrineProxies');
     $config->setAutoGenerateProxyClasses(true);
     // symfony/var-exporter 8 removed LazyGhostTrait, so Doctrine's proxy factory throws unless
     // native lazy objects are used. Requires PHP 8.4, and is mandatory in Doctrine ORM 4.
