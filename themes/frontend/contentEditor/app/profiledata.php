@@ -10,11 +10,11 @@
                     </div>
                     <div class="inputContainer">
                         <label for="name"><?=$this->t('Ime')?></label>
-                        <input type="text" id="name" name="firstName" disabled value="<?=$block['donor']->firstName?>">
+                        <input type="text" id="name" name="firstName" value="<?=$block['donor']->firstName?>">
                     </div>
                     <div class="inputContainer">
                         <label for="lastname"><?=$this->t('Prezime')?></label>
-                        <input type="text" id="lastname" name="lastName" disabled value="<?=$block['donor']->lastName?>">
+                        <input type="text" id="lastname" name="lastName" value="<?=$block['donor']->lastName?>">
                     </div>
                     <div class="inputContainer">
                         <label for="email">Email</label>
@@ -28,7 +28,7 @@
                     </div>
                     <?php endif; ?>
                     <p></p>
-                    <button id="formSubmit" type="submit" class="buttonPrimary centered"><?=$this->t('Izmeni')?></button>
+                    <button id="formSubmit" type="submit" class="buttonPrimary centered"><?=$this->t('Sačuvaj')?></button>
                 </form>
             </div>
             <div id="profileDataStats">
@@ -53,5 +53,5 @@
             </div>
         </div>
     </div>
-    <script type="module" src="<?=FRONT_ASSET_URL?>/js/profileData.js?v=0.0.2"></script>
+    <script type="module" src="<?=FRONT_ASSET_URL?>/js/profileData.js?v=0.0.5"></script>
 <?php endif; ?>
