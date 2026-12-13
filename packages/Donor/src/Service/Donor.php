@@ -179,6 +179,11 @@ class Donor extends TableView
                 'paymentMethods' => $methods,
                 'status' => \Solidarity\Donor\Entity\Donor::getHrStatus($donor->status),
                 'isActive' => ($donor->isActive) ? 'Da': 'Ne',
+                'affectedByBarich' => match ($donor->affectedByBarich) {
+                    true => 'Da',
+                    false => 'Ne',
+                    null => '',
+                },
                 'createdAt' => $donor->getCreatedAt()->format('d.m.Y'),
             ];
             $items[] = [
@@ -199,6 +204,12 @@ class Donor extends TableView
             ['name' => 'paymentMethods', 'label' => 'Način uplate'],
             ['name' => 'status', 'label' => 'Status', 'filterData' => \Solidarity\Donor\Entity\Donor::getHrStatuses()],
             ['name' => 'isActive', 'label' => 'Aktivan', 'filterData' => [0 => 'No', 1 => 'Yes']],
+            // Donor self-report from the profile; NULL = never answered (or never eligible).
+            // Meant to be hidden through the table's view options - the filter keeps working
+            // and the result count is the answer to "how many said yes".
+            ['name' => 'affectedByBarich', 'label' => 'Barič', 'filterData' => [
+                1 => 'Da', 0 => 'Ne', 'null' => 'Nije odgovoreno',
+            ]],
             ['name' => 'createdAt', 'label' => 'Registrovan'],
         ];
 
@@ -231,11 +242,24 @@ class Donor extends TableView
             throw new ValidatorException();
         }
         $filteredData = $this->donorProfileDataFilter->filter($data);
+        $affectedByBarich = $filteredData['affectedByBarich'];
+        // Enforced here, not only by hiding the checkbox: a hand-made POST from a donor
+        // with no confirmed/paid instruction must leave the column NULL.
+        if ($affectedByBarich !== null && !$this->canMarkAffectedByBarich($filteredData['id'])) {
+            $affectedByBarich = null;
+        }
         $this->repo->updateProfileData(
             $filteredData['id'],
             $filteredData['firstName'],
-            $filteredData['lastName']
+            $filteredData['lastName'],
+            $affectedByBarich
         );
+    }
+
+    /** Only donors with a confirmed/paid instruction see and may set the Barič checkbox. */
+    public function canMarkAffectedByBarich(int $donorId): bool
+    {
+        return $this->repo->hasRealisedTransaction($donorId);
     }
 
     public function updateDonationData(array $data): void

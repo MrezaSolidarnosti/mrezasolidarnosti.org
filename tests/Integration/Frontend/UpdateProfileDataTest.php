@@ -20,6 +20,7 @@ use Solidarity\Donor\Validator\DonorProfileData as ProfileDataValidator;
 use Solidarity\Frontend\Action\Donor\UpdateProfileData;
 use Solidarity\Mailer\Service\Mailer;
 use Solidarity\Tests\Stub\CsrfTrueStub;
+use Solidarity\Transaction\Entity\Transaction;
 use Solidarity\Transaction\Service\Project as ProjectService;
 use Solidarity\Transaction\Service\QrCode;
 use Solidarity\Transaction\Service\Transaction as TransactionService;
@@ -139,7 +140,95 @@ final class UpdateProfileDataTest extends FrontendActionTestCase
         self::assertNotEmpty($this->decode($response)['data']['token'] ?? '');
     }
 
+    // ---- Barič checkbox ------------------------------------------------------
+
+    public function testADonorWithAConfirmedInstructionCanMarkThemselvesAffected(): void
+    {
+        $donor = $this->donorWithInstruction(Transaction::STATUS_CONFIRMED);
+
+        $this->action($donor)(
+            $this->post(['firstName' => 'Petar', 'lastName' => 'Petrović', 'affectedByBarich' => '1']),
+            $this->emptyResponse(),
+        );
+
+        self::assertTrue($this->reload($donor)->affectedByBarich);
+    }
+
+    public function testAPaidInstructionAlsoQualifies(): void
+    {
+        $donor = $this->donorWithInstruction(Transaction::STATUS_PAID);
+
+        $this->action($donor)(
+            $this->post(['firstName' => 'Petar', 'lastName' => 'Petrović', 'affectedByBarich' => '1']),
+            $this->emptyResponse(),
+        );
+
+        self::assertTrue($this->reload($donor)->affectedByBarich);
+    }
+
+    public function testUntickingIsStoredAsAnExplicitNo(): void
+    {
+        // The form posts a hidden 0 ahead of the checkbox; an unticked box arrives as 0.
+        $donor = $this->donorWithInstruction(Transaction::STATUS_CONFIRMED);
+        $donor->affectedByBarich = true;
+        $this->em()->flush();
+
+        $this->action($donor)(
+            $this->post(['firstName' => 'Petar', 'lastName' => 'Petrović', 'affectedByBarich' => '0']),
+            $this->emptyResponse(),
+        );
+
+        self::assertFalse($this->reload($donor)->affectedByBarich);
+    }
+
+    public function testADonorWithoutARealisedInstructionCannotSetIt(): void
+    {
+        // The checkbox is not rendered for them; a hand-made POST must not get past that.
+        // An instruction still waiting for payment/confirmation does not count.
+        $donor = $this->donorWithInstruction(Transaction::STATUS_WAITING_CONFIRMATION);
+
+        $response = $this->action($donor)(
+            $this->post(['firstName' => 'Petar', 'lastName' => 'Petrović', 'affectedByBarich' => '1']),
+            $this->emptyResponse(),
+        );
+
+        self::assertTrue($this->decode($response)['success']);
+        $donor = $this->reload($donor);
+        self::assertSame('Petar', $donor->firstName);
+        self::assertNull($donor->affectedByBarich);
+    }
+
+    public function testANameOnlyUpdateLeavesTheAnswerAlone(): void
+    {
+        $donor = $this->donorWithInstruction(Transaction::STATUS_CONFIRMED);
+        $donor->affectedByBarich = true;
+        $this->em()->flush();
+
+        $this->action($donor)(
+            $this->post(['firstName' => 'Petar', 'lastName' => 'Petrović']),
+            $this->emptyResponse(),
+        );
+
+        self::assertTrue($this->reload($donor)->affectedByBarich);
+    }
+
     // ---- helpers ------------------------------------------------------------
+
+    private function donorWithInstruction(int $status): Donor
+    {
+        $donor = $this->createDonor();
+        $project = $this->createProject();
+        $this->createTransaction(
+            $donor,
+            $this->createBeneficiary(),
+            $project,
+            $this->createPeriod($project),
+            5000,
+            $status,
+        );
+
+        return $donor;
+    }
 
     private function reload(Donor $donor): Donor
     {

@@ -8,6 +8,7 @@ use Solidarity\Donor\Entity\PaymentMethod;
 use Solidarity\Donor\Factory\DonorFactory;
 use Skeletor\Core\TableView\Repository\TableViewRepository;
 use Solidarity\Transaction\Entity\Project;
+use Solidarity\Transaction\Entity\Transaction;
 
 class DonorRepository extends TableViewRepository implements LoginRepositoryInterface
 {
@@ -163,7 +164,11 @@ class DonorRepository extends TableViewRepository implements LoginRepositoryInte
         return (int) $qb->getQuery()->getSingleScalarResult();
     }
 
-    public function updateProfileData(int $donorId, string $firstName, string $lastName): void
+    /**
+     * @param ?bool $affectedByBarich null leaves the stored answer untouched - the caller
+     *                                passes a value only for a donor allowed to give one.
+     */
+    public function updateProfileData(int $donorId, string $firstName, string $lastName, ?bool $affectedByBarich = null): void
     {
         $donor = $this->entityManager
             ->getRepository(Donor::class)
@@ -171,8 +176,31 @@ class DonorRepository extends TableViewRepository implements LoginRepositoryInte
 
         $donor->firstName = $firstName;
         $donor->lastName = $lastName;
+        if ($affectedByBarich !== null) {
+            $donor->affectedByBarich = $affectedByBarich;
+        }
 
         $this->entityManager->flush();
+    }
+
+    /**
+     * Whether the donor has at least one instruction that actually reached a beneficiary
+     * (Transaction::getRealisedStatuses(): CONFIRMED or PAID). Gates the Barič checkbox.
+     */
+    public function hasRealisedTransaction(int $donorId): bool
+    {
+        $count = $this->entityManager->createQueryBuilder()
+            ->select('COUNT(t.id)')
+            ->from(Transaction::class, 't')
+            ->where('t.donor = :donor')
+            ->andWhere('t.status IN (:statuses)')
+            ->setParameter('donor', $donorId)
+            ->setParameter('statuses', Transaction::getRealisedStatuses())
+            ->setMaxResults(1)
+            ->getQuery()
+            ->getSingleScalarResult();
+
+        return (int) $count > 0;
     }
 
     public function updateDonationData(array $data): void

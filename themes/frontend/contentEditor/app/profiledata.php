@@ -20,6 +20,13 @@
                         <label for="email">Email</label>
                         <input type="email" id="email" name="email" disabled value="<?=$block['donor']->email?>">
                     </div>
+                    <?php if (!empty($block['canMarkAffectedByBarich'])): ?>
+                    <div class="checkboxContainer">
+                        <input type="hidden" name="affectedByBarich" value="0">
+                        <input type="checkbox" id="affectedByBarich" name="affectedByBarich" value="1"<?=$block['donor']->affectedByBarich ? ' checked' : ''?>>
+                        <label for="affectedByBarich"><?=$this->t('Pogođen/a sam eksplozijom u Bariču')?></label>
+                    </div>
+                    <?php endif; ?>
                     <p></p>
                     <button id="formSubmit" type="submit" class="buttonPrimary centered"><?=$this->t('Izmeni')?></button>
                 </form>
