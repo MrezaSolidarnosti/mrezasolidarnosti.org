@@ -2,27 +2,9 @@ import Translator from "./Translator/Translator.js";
 
 document.addEventListener('DOMContentLoaded', () => {
     const form = document.getElementById('formProfileData');
-    const submitButton = document.getElementById('formSubmit');
-    const formEmailNotice = document.querySelector('#profileDataInfo p');
-    const inputs = document.querySelectorAll('#profileDataInfo input');
     const messagesContainer = form.querySelector('.messagesContainer');
     const firstNameInput = form.querySelector('input[name="firstName"]');
     const lastNameInput = form.querySelector('input[name="lastName"]');
-    const emailInput = form.querySelector('input[name="email"]');
-    let isEdit = false;
-    submitButton.addEventListener('click', (e) => {
-        if(!isEdit) {
-            e.preventDefault();
-            submitButton.textContent = Translator.translate('Save');
-            // formEmailNotice.textContent = 'U slučaju da želite da promenite e-mail stići će Vam verifikacioni e-mail koji ćete morati potvrditi.';
-            inputs.forEach((input) => {
-                if(input.name !== 'email') {
-                    input.disabled = false;
-                }
-            });
-        }
-        isEdit = true;
-    });
 
     form.addEventListener('submit', async (e) => {
         e.preventDefault();
