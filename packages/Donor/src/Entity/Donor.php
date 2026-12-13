@@ -82,6 +82,14 @@ class Donor implements AuthenticatableInterface
     #[ORM\Column(type: Types::DATETIME_MUTABLE, nullable: true)]
     public ?\DateTime $statusChangedAt = null;
 
+    /**
+     * Donor's own answer to "affected by the Barič explosion". NULL = never answered, which
+     * is all a donor without a confirmed/paid instruction can have: the checkbox is shown,
+     * and the update accepted, only for DonorRepository::hasRealisedTransaction() donors.
+     */
+    #[ORM\Column(type: Types::BOOLEAN, nullable: true)]
+    public ?bool $affectedByBarich = null;
+
     #[ORM\OneToMany(targetEntity: PaymentMethod::class, mappedBy: 'donor')]
     public Collection $paymentMethods;
     #[ORM\OneToMany(targetEntity: Transaction::class, mappedBy: 'donor')]

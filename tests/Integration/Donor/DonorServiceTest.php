@@ -177,6 +177,42 @@ final class DonorServiceTest extends IntegrationTestCase
         self::assertArrayHasKey('createdAt', $row);
     }
 
+    public function testTheBaricColumnShowsTheDonorsAnswer(): void
+    {
+        $yes = $this->createDonor('baric-yes@example.com');
+        $yes->affectedByBarich = true;
+        $unanswered = $this->createDonor('baric-none@example.com');
+        $this->em()->flush();
+
+        self::assertSame('Da', $this->row($yes)['affectedByBarich']);
+        self::assertSame('', $this->row($unanswered)['affectedByBarich']);
+    }
+
+    public function testTheBaricFilterSelectsEachAnswer(): void
+    {
+        // The dashboard filter sends the option value as filter[affectedByBarich]; the
+        // generic repository filter turns 'null' into IS NULL. The column itself is meant to
+        // be hidden in the table, which has no bearing on this query.
+        $yes = $this->createDonor('f-yes@example.com');
+        $yes->affectedByBarich = true;
+        $no = $this->createDonor('f-no@example.com');
+        $no->affectedByBarich = false;
+        $none = $this->createDonor('f-none@example.com');
+        $this->em()->flush();
+        $ids = [$yes->getId(), $no->getId(), $none->getId()];
+
+        $matching = function (string $value) use ($ids): array {
+            $result = (new DonorRepository($this->em()))
+                ->fetchTableData('', ['affectedByBarich' => $value], 0, 50, null, [], $ids);
+
+            return array_map(fn (Donor $d) => $d->getId(), $result['items']);
+        };
+
+        self::assertSame([$yes->getId()], $matching('1'));
+        self::assertSame([$no->getId()], $matching('0'));
+        self::assertSame([$none->getId()], $matching('null'));
+    }
+
     public function testTheDonorCountIsScopedToAStatus(): void
     {
         // Drives the "how many verified donors" figure; a count that ignored the status

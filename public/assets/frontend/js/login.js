@@ -27,7 +27,7 @@ document.addEventListener('DOMContentLoaded', (e) => {
                     });
                     const resData = await res.json();
                     if(!resData.success) {
-                        if(resData.data.errors.length) {
+                        if(resData.data?.errors?.length) {
                             resData.data.errors.forEach((error) => {
                                 if (Array.isArray(error)) {
                                     error.forEach((errorEntry) => {
@@ -44,6 +44,14 @@ document.addEventListener('DOMContentLoaded', (e) => {
                         }
                     }
                 } catch (e) {
+                    // Reached when the response is not JSON - a server error page, which
+                    // the app currently sends with status 200 - or the network failed.
+                    // Without a message the button just looks dead.
+                    console.error(e);
+                    messagesContainer.innerHTML = '';
+                    messagesContainer.appendChild(getMessageElement(
+                        Translator.translate('Something went wrong, please try again later.'), 'error'
+                    ));
                 }
             });
         });

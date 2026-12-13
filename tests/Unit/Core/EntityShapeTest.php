@@ -62,7 +62,7 @@ final class EntityShapeTest extends TestCase
                 'totalBlockedEducators', 'totalEducators',
             ]],
             'Donor' => [\Solidarity\Donor\Entity\Donor::class, [
-                'comment', 'email', 'firstName', 'fullName', 'ipv4', 'isActive', 'lastLogin',
+                'affectedByBarich', 'comment', 'email', 'firstName', 'fullName', 'ipv4', 'isActive', 'lastLogin',
                 'lastName', 'lastVisit', 'paymentMethods', 'projects', 'status', 'statusChangedAt',
                 'transactions', 'wantsToDonateTo',
             ]],

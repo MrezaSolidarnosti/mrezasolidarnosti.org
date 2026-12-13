@@ -251,7 +251,8 @@ $container->set(\Skeletor\ContentEditor\Contracts\BlockViewInterface::class, fun
 
     $view->registerViewFilter('app/profiledata', new ProfiledataViewFilter(
         $container->get(\Solidarity\Frontend\Service\Session::class),
-        $container->get(\Solidarity\Transaction\Service\Transaction::class)
+        $container->get(\Solidarity\Transaction\Service\Transaction::class),
+        $container->get(\Solidarity\Donor\Service\Donor::class)
     ));
 
     $view->registerViewFilter('app/donate', new DonateViewFilter(
@@ -675,7 +676,6 @@ $container->set(EntityManagerInterface::class, function() use ($container) {
             APP_PATH . '/vendor/dj_avolak/skeletor/src/ThemeSettings',
             APP_PATH . "/vendor/dj_avolak/skeletor/src/Image",
             APP_PATH . '/vendor/dj_avolak/skeletor/src/File',
-            APP_PATH . "/vendor/dj_avolak/skeletor/src/Image",
             APP_PATH . "/vendor/dj_avolak/skeletor/src/Core/Login",
             // skeletor 6.x logs entity changes through Core\Activity; without this path the
             // Activity entity is unmapped and every write warns instead of recording.
