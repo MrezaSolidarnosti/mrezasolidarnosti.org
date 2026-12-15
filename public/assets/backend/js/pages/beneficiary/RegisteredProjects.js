@@ -45,6 +45,7 @@ export default class RegisteredProjects {
         const projectSelect = container.querySelector('.registeredProjectSelect');
         const periodSelect = container.querySelector('.registeredPeriodSelect');
         const amountInput = container.querySelector('.registeredAmountInput');
+        const baricInput = container.querySelector('.registeredBaricInput');
         // Empty for a row added in the browser; carries the stored RegisteredPeriods id for
         // one that came from the database, which is what lets the save match them up.
         const idInput = container.querySelector('.registeredIdInput');
@@ -84,6 +85,9 @@ export default class RegisteredProjects {
             projectSelect.name = `registeredProjects[${identifier}][project]`;
             periodSelect.name = `registeredProjects[${identifier}][period]`;
             amountInput.name = `registeredProjects[${identifier}][amount]`;
+            if(baricInput) {
+                baricInput.name = `registeredProjects[${identifier}][isBaric]`;
+            }
             if(idInput) {
                 idInput.name = `registeredProjects[${identifier}][id]`;
             }

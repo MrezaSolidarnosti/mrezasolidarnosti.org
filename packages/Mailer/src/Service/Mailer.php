@@ -104,10 +104,12 @@ class Mailer extends \Skeletor\Core\Mailer\Service\MailerSendMailer
         $this->send($recipients, $subject, $body);
     }
 
-    public function sendDonorLoginMail(string $email, string $displayName, string $token): void
+    public function sendDonorLoginMail(string $email, string $displayName, string $token, bool $markBaric = false): void
     {
         $baseUrl = $this->config->offsetGet('baseUrl');
-        $magicLinkUrl = $baseUrl . '/donor/verifyEmail?token=' . $token;
+        // The Barič intent travels in the link, not the session: the mail is often opened
+        // on another device or browser than the one that asked for it.
+        $magicLinkUrl = $baseUrl . '/donor/verifyEmail?token=' . $token . ($markBaric ? '&baric=1' : '');
 
         $body = $this->render('magicLink', [
             'displayName' => $displayName,
@@ -128,6 +130,17 @@ class Mailer extends \Skeletor\Core\Mailer\Service\MailerSendMailer
             'baseUrl' => $this->config->offsetGet('baseUrl'),
         ]);
         $subject = 'Od sada solidarnost prelazi granice';
+
+        $this->send([new Recipient($email, $displayName !== '' ? $displayName : $email)], $subject, $body);
+    }
+
+    public function sendDonorBaricMail(string $email, string $displayName): void
+    {
+        $body = $this->render('donorBaric', [
+            'displayName' => $displayName,
+            'baseUrl' => $this->config->offsetGet('baseUrl'),
+        ]);
+        $subject = 'Solidarnost za Barič';
 
         $this->send([new Recipient($email, $displayName !== '' ? $displayName : $email)], $subject, $body);
     }

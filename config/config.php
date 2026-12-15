@@ -190,6 +190,8 @@ return array(
         //      php public/cli.php mailDonors test=<email>     (one proof copy to that address)
         //      php public/cli.php mailDonors run              (send to everyone)
         'mailDonors' => \Solidarity\Backend\Action\MailDonors::class,
+        // Barič appeal to every donor (themes/email/donorBaric.php). Same modes: dry|test=<email>|run.
+        'mailDonorsBaric' => \Solidarity\Backend\Action\MailDonorsBaric::class,
         // Clear the Translator's Redis cache after a manual `translation` table edit/import.
         // Run: `php public/cli.php resetTranslationsCache run`   (the 2nd arg is required but ignored)
         // ---- one-shot migration, delete after cutover -------------------------------
@@ -227,6 +229,6 @@ return array(
         SINGLE_350x150 => [350,150, false],
         SINGLE_350x700 => [350, 700, false]
     ],
-    'versionString' => '0.0.1'
+    'versionString' => '0.0.2'
 );
 

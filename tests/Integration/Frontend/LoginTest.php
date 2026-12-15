@@ -29,6 +29,22 @@ final class LoginTest extends FrontendActionTestCase
         self::assertTrue($this->decode($response)['success']);
     }
 
+    public function testAPlainLoginDoesNotAskForABaricLink(): void
+    {
+        $service = $this->createMock(DonorService::class);
+        $service->expects(self::once())->method('requestLoginLink')->with('donor@example.com', false);
+
+        $this->action($service)($this->post(['email' => 'donor@example.com']), $this->emptyResponse());
+    }
+
+    public function testTheBaricCtaAsksForABaricLink(): void
+    {
+        $service = $this->createMock(DonorService::class);
+        $service->expects(self::once())->method('requestLoginLink')->with('donor@example.com', true);
+
+        $this->action($service)($this->post(['email' => 'donor@example.com', 'baric' => '1']), $this->emptyResponse());
+    }
+
     public function testTheAddressIsTrimmedBeforeItIsUsed(): void
     {
         // A stray space from a paste would otherwise miss the account and look like the

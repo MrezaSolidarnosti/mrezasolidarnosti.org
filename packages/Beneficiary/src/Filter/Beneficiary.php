@@ -67,6 +67,8 @@ class Beneficiary implements FilterInterface
                     'project' => (int) ($row['project']),
                     'period' => (int) $row['period'],
                     'amount' => (int) ($row['amount']),
+                    // Unticked checkboxes post nothing; every row renders one, so absent = no.
+                    'isBaric' => !empty($row['isBaric']),
                 ];
                 if ($row['amount'] > \Solidarity\Beneficiary\Entity\Beneficiary::MONTHLY_LIMIT) {
 

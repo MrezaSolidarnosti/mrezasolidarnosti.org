@@ -35,5 +35,5 @@
             </form>
         </div>
     </div>
-    <script type="module" src="<?=FRONT_ASSET_URL?>/js/login.js?v=0.0.2"></script>
+    <script type="module" src="<?=FRONT_ASSET_URL?>/js/login.js?v=0.0.3"></script>
 <?php endif; ?>

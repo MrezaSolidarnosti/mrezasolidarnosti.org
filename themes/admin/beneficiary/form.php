@@ -87,6 +87,7 @@ if ($data['model']?->registeredPeriods) {
             'period' => $rp->period->getId(),
             'project' => $rp->project->getId(),
             'amount' => $rp->amount,
+            'isBaric' => $rp->isBaric,
         ];
     }
 }
