@@ -46,6 +46,9 @@
              * side (RegisteredPeriods::$isBaric), and a Beneficiary carries no link back to
              * a Donor, so nothing can tell this page the application was accepted. The
              * state is rendered here so it needs only that one value to light up.
+             *
+             * The "stići će ti obaveštenje na mejl" promise in the pending state is kept by
+             * the operators: they email the donor by hand on approval. Nothing here sends it.
              */
             $baricApplied = !empty($block['donor']->affectedByBarich);
             $baricApproved = !empty($block['baricApproved']);
@@ -67,9 +70,9 @@
                 </div>
             <?php elseif ($baricApplied): ?>
                 <div id="baricApply">
-                    <span class="baricApplyStatus pending"><?=$this->t('Na proveri')?></span>
-                    <h2><?=$this->t('Prijava je poslata')?></h2>
-                    <p><?=$this->t('Proveravamo tvoju prijavu i javićemo ti se. Kada je odobrimo, uplate će ti stizati od donatora Mreže.')?></p>
+                    <span class="baricApplyStatus pending"><?=$this->t('Prijava poslata')?></span>
+                    <h2><?=$this->t('Tvoja prijava je primljena')?></h2>
+                    <p><?=$this->t('Hvala što si nam se javio/la. Mreža sada treba da verifikuje tvoju prijavu. Kada je odobrimo, stići će ti obaveštenje na mejl.')?></p>
                     <button type="button" class="baricApplyWithdraw" data-value="0"><?=$this->t('Povuci prijavu')?></button>
                 </div>
             <?php else: ?>
@@ -83,7 +86,7 @@
                 <dialog id="baricApplyDialog" class="baricApplyDialog" aria-labelledby="baricApplyDialogTitle">
                     <h2 id="baricApplyDialogTitle"><?=$this->t('Potvrdi prijavu za podršku')?></h2>
                     <p><?=$this->t('Prijavljuješ se kao donator Mreže iz Bariča ili okoline koji je pretrpeo posledice eksplozije.')?></p>
-                    <p><?=$this->t('Tim Mreže će proveriti tvoju prijavu. Kada je odobri, uplate će ti stizati od donatora Mreže. Prijavu možeš da povučeš kad god želiš.')?></p>
+                    <p><?=$this->t('Tim Mreže će proveriti prijavu. Kada je odobri, uplate će ti stizati od donatora Mreže. Prijavu možeš da povučeš kad god želiš.')?></p>
                     <div class="baricApplyDialogActions">
                         <button type="button" class="buttonPrimary baricApplyConfirm" data-value="1"><?=$this->t('Potvrdi prijavu')?></button>
                         <button type="button" class="buttonSecondary baricApplyCancel"><?=$this->t('Odustani')?></button>

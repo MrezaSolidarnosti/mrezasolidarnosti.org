@@ -18,7 +18,10 @@
                 <p><?=$this->t('Posle prijave vodimo te pravo na potvrdu — ne moraš ništa da tražiš po profilu.')?></p>
                 <div id="loginAction">
                     <div class="actionStep">
-                        <?=$this->insert('partialsGlobal::loginForm', ['block' => $block])?>
+                        <?=$this->insert('partialsGlobal::loginForm', [
+                            'block' => ['buttonText' => $this->t('Uloguj se i nastavi')] + $block,
+                            'placeholder' => 'ime@primer.rs',
+                        ])?>
                     </div>
                 </div>
             </div>
