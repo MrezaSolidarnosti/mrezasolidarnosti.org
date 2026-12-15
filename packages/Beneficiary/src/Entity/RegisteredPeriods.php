@@ -17,6 +17,10 @@ class RegisteredPeriods
     #[ORM\Column(type: Types::INTEGER)]
     public int $amount;
 
+    /** This registration is for the Barič explosion (MSP); set per row in the admin form. */
+    #[ORM\Column(type: Types::BOOLEAN, options: ['default' => false])]
+    public bool $isBaric = false;
+
     #[ORM\ManyToOne(targetEntity: Period::class, inversedBy: 'beneficiaries')]
     #[ORM\JoinColumn(nullable: false)]
     public Period $period;

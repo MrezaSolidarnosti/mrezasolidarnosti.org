@@ -16,6 +16,7 @@ use Solidarity\Donor\Repository\DonorRepository;
 use Solidarity\Frontend\Action\Donor\VerifyEmail;
 use Skeletor\Core\Login\Repository\MagicLinkTokenRepository;
 use Solidarity\Frontend\Service\Locale;
+use Solidarity\Transaction\Entity\Transaction;
 
 /**
  * The magic link landing page: it authenticates the token, promotes a brand-new donor to
@@ -121,9 +122,67 @@ final class VerifyEmailTest extends FrontendActionTestCase
         self::assertSame('/en/instrukcije-za-uplatu', $this->redirectPath($this->verify($donor, locale: $locale)));
     }
 
+    // ---- the Barič CTA ------------------------------------------------------
+
+    public function testABaricLinkTicksTheBoxForADonorWhoHasPaid(): void
+    {
+        $donor = $this->donorWithInstruction(Transaction::STATUS_CONFIRMED);
+
+        $response = $this->verify($donor, baric: true);
+
+        self::assertTrue($this->reload($donor)->affectedByBarich);
+        self::assertSame('/korisnicki-podaci', $this->redirectPath($response));
+    }
+
+    public function testABaricLinkLeavesADonorWhoNeverPaidUnanswered(): void
+    {
+        // Same rule as the profile checkbox: no confirmed/paid instruction, no flag.
+        $donor = $this->donorWithInstruction(Transaction::STATUS_NEW);
+
+        $response = $this->verify($donor, baric: true);
+
+        self::assertNull($this->reload($donor)->affectedByBarich);
+        self::assertSame('/instrukcije-za-uplatu', $this->redirectPath($response));
+    }
+
+    public function testAnOrdinaryLinkDoesNotTouchTheBox(): void
+    {
+        $donor = $this->donorWithInstruction(Transaction::STATUS_CONFIRMED);
+
+        $this->verify($donor);
+
+        self::assertNull($this->reload($donor)->affectedByBarich);
+    }
+
+    public function testABaricLinkStillLogsTheDonorIn(): void
+    {
+        $donor = $this->donorWithInstruction(Transaction::STATUS_CONFIRMED);
+
+        $login = $this->createMock(LoginService::class);
+        $login->expects(self::once())->method('login')->with($donor, 'donor');
+
+        $this->verify($donor, login: $login, baric: true);
+    }
+
     // ---- helpers ------------------------------------------------------------
 
-    private function verify(Donor $donor, ?LoginService $login = null, ?Locale $locale = null): ResponseInterface
+    private function donorWithInstruction(int $status): Donor
+    {
+        $donor = $this->createDonor(status: Donor::STATUS_VERIFIED);
+        $project = $this->createProject();
+        $this->createTransaction(
+            $donor,
+            $this->createBeneficiary(),
+            $project,
+            $this->createPeriod($project),
+            5000,
+            $status,
+        );
+
+        return $donor;
+    }
+
+    private function verify(Donor $donor, ?LoginService $login = null, ?Locale $locale = null, bool $baric = false): ResponseInterface
     {
         $authenticator = $this->createStub(AuthenticatorRegistry::class);
         $authenticator->method('authenticate')->willReturn($donor);
@@ -160,7 +219,7 @@ final class VerifyEmailTest extends FrontendActionTestCase
         // link and spending the single-use token before the donor ever clicked. Everything
         // these tests assert (verify, log in, redirect) now happens on the POST.
         return $action(
-            (new ServerRequest('POST', '/donor/verifyEmail'))->withParsedBody(['token' => 't']),
+            (new ServerRequest('POST', '/donor/verifyEmail'))->withParsedBody(['token' => 't'] + ($baric ? ['baric' => '1'] : [])),
             $this->emptyResponse(),
         );
     }

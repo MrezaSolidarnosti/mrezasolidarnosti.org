@@ -221,6 +221,29 @@ final class BeneficiaryFactoryTest extends IntegrationTestCase
         self::assertCount(2, $this->em()->find(Beneficiary::class, $beneficiaryId)->registeredPeriods);
     }
 
+    public function testTheBaricFlagIsStoredPerRegistration(): void
+    {
+        $project = $this->createProject('MSP');
+        $existing = $this->createPeriod($project);
+        $added = $this->createPeriod($project, month: 9);
+        $beneficiary = $this->createBeneficiary();
+        $registration = $this->createRegisteredPeriod($beneficiary, $project, $existing, 1000);
+        $beneficiaryId = $beneficiary->getId();
+
+        $this->update($beneficiaryId, [
+            ['id' => $registration->getId(), 'project' => $project->getId(), 'period' => $existing->getId(), 'amount' => 1000, 'isBaric' => true],
+            ['id' => null, 'project' => $project->getId(), 'period' => $added->getId(), 'amount' => 3000, 'isBaric' => false],
+        ]);
+
+        $this->em()->clear();
+        $flags = [];
+        foreach ($this->em()->find(Beneficiary::class, $beneficiaryId)->registeredPeriods as $rp) {
+            $flags[$rp->period->getId()] = $rp->isBaric;
+        }
+        ksort($flags);
+        self::assertSame([$existing->getId() => true, $added->getId() => false], $flags);
+    }
+
     public function testANewRowWithNoUsablePeriodIsStillIgnored(): void
     {
         // Nothing to fall back to, and the period column is NOT NULL.

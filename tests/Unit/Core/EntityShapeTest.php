@@ -51,7 +51,7 @@ final class EntityShapeTest extends TestCase
                 'accountNumber', 'beneficiary', 'type', 'wireInstructions',
             ]],
             'Registered period' => [\Solidarity\Beneficiary\Entity\RegisteredPeriods::class, [
-                'amount', 'beneficiary', 'period', 'project',
+                'amount', 'beneficiary', 'isBaric', 'period', 'project',
             ]],
             'Delegate' => [\Solidarity\Delegate\Entity\Delegate::class, [
                 'adminComment', 'comment', 'email', 'ipv4', 'lastLogin', 'name',

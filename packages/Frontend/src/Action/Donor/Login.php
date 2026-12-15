@@ -31,7 +31,9 @@ class Login extends BaseAction
                 $responseData['errors'][] = 'Unesite ispravnu email adresu';
                 return $this->returnWithData(false, $responseData);
             }
-            $this->donor->requestLoginLink($email);
+            // The Barič CTA sends donors to the login page with ?baric=1 and login.js
+            // forwards it; the flag rides on the emailed link (see Mailer::sendDonorLoginMail).
+            $this->donor->requestLoginLink($email, !empty($data['baric']));
         }
         // Localize the redirect: on `en` this resolves to the translated page slug
         // (e.g. /en/login-link-sent); on the default locale it stays /login-link-poslat.

@@ -75,4 +75,41 @@ final class BeneficiaryRepositoryTest extends IntegrationTestCase
         self::assertSame($unfunded->getId(), $result[0]->getId());
         self::assertSame($funded->getId(), $result[1]->getId());
     }
+
+    // ---- list filter: Barič ---------------------------------------------
+
+    public function testTheBaricFilterMatchesBeneficiariesWithAFlaggedRegistration(): void
+    {
+        // The list filters on the joined registration rows (alias rp). With Projekat also
+        // set, both conditions have to hold for the same row.
+        $msp = $this->createProject('MSP');
+        $mspr = $this->createProject('MSPR');
+        $mspPeriod = $this->createPeriod($msp);
+        $msprPeriod = $this->createPeriod($mspr);
+
+        $mspBaric = $this->createBeneficiary('MSP Baric');
+        $this->createRegisteredPeriod($mspBaric, $msp, $mspPeriod, 10000)->isBaric = true;
+
+        $msprBaric = $this->createBeneficiary('MSPR Baric');
+        $this->createRegisteredPeriod($msprBaric, $msp, $mspPeriod, 10000);
+        $this->createRegisteredPeriod($msprBaric, $mspr, $msprPeriod, 10000)->isBaric = true;
+
+        $notBaric = $this->createBeneficiary('Not Baric');
+        $this->createRegisteredPeriod($notBaric, $msp, $mspPeriod, 10000);
+        $this->em()->flush();
+
+        $ids = [$mspBaric->getId(), $msprBaric->getId(), $notBaric->getId()];
+        $matching = function (array $filter) use ($ids): array {
+            $result = $this->repo()->fetchTableData('', $filter, 0, 50, null, [], $ids);
+            $found = array_map(fn (Beneficiary $b) => $b->getId(), $result['items']);
+            sort($found);
+
+            return $found;
+        };
+
+        $both = [$mspBaric->getId(), $msprBaric->getId()];
+        sort($both);
+        self::assertSame($both, $matching(['rp.isBaric' => '1']));
+        self::assertSame([$mspBaric->getId()], $matching(['rp.isBaric' => '1', 'rp.project' => (string) $msp->getId()]));
+    }
 }

@@ -99,9 +99,11 @@ class Beneficiary extends TableView
         foreach ($entities as $beneficiary) {
             $totalAmount = 0;
             $projects = [];
+            $isBaric = false;
             foreach ($beneficiary->registeredPeriods as $rp) {
                 $totalAmount += $rp->amount;
                 $projects[$rp->project->id] = $rp->project->code;
+                $isBaric = $isBaric || $rp->isBaric;
             }
             // Money actually received: CONFIRMED and PAID. This counted CONFIRMED alone and
             // silently dropped PAID, so a beneficiary whose transactions had been marked paid
@@ -128,6 +130,7 @@ class Beneficiary extends TableView
                     'editColumn' => true,
                 ],
                 'rp.project' => implode(', ', $projects),
+                'rp.isBaric' => $isBaric ? 'Da' : '',
                 // Null-safe like the city below it: a school is optional now that MSPR
                 // beneficiaries are assigned a delegate directly, and reading ->name off
                 // null warned on every row of the listing.
@@ -183,6 +186,10 @@ class Beneficiary extends TableView
             ['name' => 'pm.accountNumber', 'label' => 'Metode plaćanja'],
             ['name' => 'status', 'label' => 'Status', 'filterData' => \Solidarity\Beneficiary\Entity\Beneficiary::getHrStatuses()],
             ['name' => 'rp.project', 'label' => 'Projekat', 'filterData' => $this->project->getFilterData()],
+            // Filters on the joined registration rows: "Da" = at least one Barič registration,
+            // and combined with Projekat both conditions hit the same row. No "Ne" option -
+            // anyone with any non-Barič row would match it, including Barič beneficiaries.
+            ['name' => 'rp.isBaric', 'label' => 'Barič', 'filterData' => [1 => 'Da']],
             ['name' => 'school', 'label' => 'Škola', 'filterData' => $this->school->getFilterData()],
             ['name' => 's.city', 'label' => 'Grad', 'filterData' => $this->city->getFilterData()]
         ];

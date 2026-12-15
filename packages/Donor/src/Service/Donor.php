@@ -90,8 +90,11 @@ class Donor extends TableView
      * The framework refusals are caught rather than avoided: MagicLinkService is where the
      * is-this-account-allowed-in question is answered, and duplicating that check here is
      * how the two entry points drifted apart in the first place.
+     *
+     * $markBaric: the request came from the Barič CTA, so logging in through this link also
+     * ticks affectedByBarich (VerifyEmail, eligible donors only).
      */
-    public function requestLoginLink(string $email): void
+    public function requestLoginLink(string $email, bool $markBaric = false): void
     {
         $donor = $this->repo->findByEmail($email);
         if (!$donor) {
@@ -110,7 +113,7 @@ class Donor extends TableView
         }
 
         try {
-            $this->mailer->sendDonorLoginMail($email, $donor->getDisplayName(), $token);
+            $this->mailer->sendDonorLoginMail($email, $donor->getDisplayName(), $token, $markBaric);
         } catch (\Throwable $e) {
             // Info, not error: an Error record goes to the error-notice mail handler and the
             // dated log file, and a failure in either takes the login request down with it.

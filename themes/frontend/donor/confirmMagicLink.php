@@ -28,6 +28,9 @@
     // donor browsing under /en/ would have posted to a path with no route. ?>
     <form method="post" action="/donor/verifyEmail">
         <input type="hidden" name="token" value="<?=$this->e($data['token'])?>">
+        <?php if (!empty($data['baric'])): // from the Barič CTA, see VerifyEmail ?>
+            <input type="hidden" name="baric" value="1">
+        <?php endif; ?>
         <button type="submit" class="buttonPrimary centered"><?=$this->t('Uloguj se')?></button>
     </form>
 </div>

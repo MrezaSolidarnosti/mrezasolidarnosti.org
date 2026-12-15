@@ -32,12 +32,15 @@ use Solidarity\Mailer\Service\Mailer;
  */
 class MailDonors extends Html
 {
+    /** The cli map key, for the usage line. */
+    protected const COMMAND = 'mailDonors';
+
     public function __construct(
         Logger $logger,
         Config $config,
         Engine $template,
         private DonorRepository $donors,
-        private Mailer $mailer,
+        protected Mailer $mailer,
     ) {
         parent::__construct($logger, $config, $template);
     }
@@ -62,7 +65,7 @@ class MailDonors extends Html
                 echo sprintf('"%s" is not an email address.', $testAddress) . PHP_EOL;
                 return $response;
             }
-            $this->mailer->sendDonorBroadcastMail($testAddress, 'Test Donator');
+            $this->sendOne($testAddress, 'Test Donator');
             echo sprintf('Test copy sent to %s.', $testAddress) . PHP_EOL;
             return $response;
         }
@@ -70,7 +73,7 @@ class MailDonors extends Html
         // Explicit `run`, nothing else, sends. `mailDonors` with a typo in the mode must
         // not go out to the whole base.
         if (!$dry && !$run) {
-            echo 'Usage: php public/cli.php mailDonors dry|run|test=<email>' . PHP_EOL;
+            echo sprintf('Usage: php public/cli.php %s dry|run|test=<email>', static::COMMAND) . PHP_EOL;
             return $response;
         }
 
@@ -88,7 +91,7 @@ class MailDonors extends Html
                 continue;
             }
             try {
-                $this->mailer->sendDonorBroadcastMail($donor->email, (string) $donor->getDisplayName());
+                $this->sendOne($donor->email, (string) $donor->getDisplayName());
                 $sent++;
             } catch (\Throwable $e) {
                 $failed++;
@@ -111,5 +114,11 @@ class MailDonors extends Html
         }
 
         return $response;
+    }
+
+    /** The one mail this command sends. Subclasses send a different announcement here. */
+    protected function sendOne(string $email, string $displayName): void
+    {
+        $this->mailer->sendDonorBroadcastMail($email, $displayName);
     }
 }

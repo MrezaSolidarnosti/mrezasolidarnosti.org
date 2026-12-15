@@ -85,6 +85,7 @@ class BeneficiaryFactory extends AbstractFactory
                 $current->period = $period ?? $current->period;
                 $current->project = $project ?? $current->project;
                 $current->amount = (int) $row['amount'];
+                $current->isBaric = !empty($row['isBaric']);
                 $submitted[$current->getId()] = true;
                 continue;
             }
@@ -101,6 +102,7 @@ class BeneficiaryFactory extends AbstractFactory
             $rp->period = $period;
             $rp->project = $project;
             $rp->amount = (int) $row['amount'];
+            $rp->isBaric = !empty($row['isBaric']);
             $em->persist($rp);
         }
 

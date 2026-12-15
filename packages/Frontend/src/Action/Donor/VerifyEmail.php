@@ -60,7 +60,10 @@ class VerifyEmail extends BaseAction
                 // expired link says so immediately instead of after a pointless click.
                 $this->tokenRepository->verifyToken($token);
 
-                return $this->respond('donor/confirmMagicLink', ['token' => $token]);
+                return $this->respond('donor/confirmMagicLink', [
+                    'token' => $token,
+                    'baric' => !empty($request->getQueryParams()['baric']),
+                ]);
             }
 
             $token = $request->getParsedBody()['token'] ?? null;
@@ -97,7 +100,23 @@ class VerifyEmail extends BaseAction
                 $this->entityRegistry->getRepository('donor')->updateLoginInfo($donor);
             }
 
+            // Arrived through the Barič CTA: tick the profile checkbox for them. Same rule as
+            // the checkbox itself (Donor::canMarkAffectedByBarich) — only donors with a
+            // confirmed/paid instruction; anyone else logs in with the column left alone.
+            $donorRepository = $this->entityRegistry->getRepository('donor');
+            $markedBaric = false;
+            if (!empty($request->getParsedBody()['baric']) && $donorRepository->hasRealisedTransaction((int) $donor->getId())) {
+                $donor->affectedByBarich = true;
+                $donorRepository->updateLoginInfo($donor);
+                $markedBaric = true;
+            }
+
             $this->loginService->login($donor, 'donor');
+            // Show them the ticked box. Only when it was actually ticked: an ineligible
+            // donor's profile has no checkbox, so the usual landing serves them better.
+            if ($markedBaric) {
+                return $this->redirect($this->locale->localizeUrl('/korisnicki-podaci'));
+            }
             if($verifyingAfterRegister) {
                 return $this->redirect($this->locale->localizeUrl('/registrovani-ste'));
             }

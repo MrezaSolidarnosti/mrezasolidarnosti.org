@@ -35,13 +35,26 @@ final class BeneficiaryFilterTest extends TestCase
 
         self::assertCount(1, $result['registeredPeriods']);
         self::assertSame(
-            ['id' => null, 'project' => 1, 'period' => 2, 'amount' => 1000],
+            ['id' => null, 'project' => 1, 'period' => 2, 'amount' => 1000, 'isBaric' => false],
             $result['registeredPeriods'][0],
         );
 
         self::assertCount(1, $result['paymentMethods']);
         self::assertSame(2, $result['paymentMethods'][0]['type']);
         self::assertSame('wire info', $result['paymentMethods'][0]['wireInstructions']);
+    }
+
+    public function testATickedBaricBoxMarksOnlyItsOwnRow(): void
+    {
+        $filter = new BeneficiaryFilter($this->validator(valid: true), $this->schoolService([8]));
+
+        $result = $filter->filter($this->postData([
+            ['project' => '1', 'period' => '2', 'amount' => '1000', 'isBaric' => '1'],
+            ['project' => '1', 'period' => '3', 'amount' => '1000'],
+        ]));
+
+        self::assertTrue($result['registeredPeriods'][0]['isBaric']);
+        self::assertFalse($result['registeredPeriods'][1]['isBaric']);
     }
 
     public function testAStoredRowKeepsItsIdSoTheSaveCanMatchItUp(): void

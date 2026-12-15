@@ -221,6 +221,20 @@ final class MailerRoutingTest extends TestCase
         );
     }
 
+    public function testABaricLoginMailMarksTheLink(): void
+    {
+        // The Barič intent has to survive the mail being opened on another device, so it
+        // lives in the link rather than the session that asked for it.
+        $mailer = $this->mailer('development', expectSmtp: true, expectMailerSend: false);
+
+        $mailer->sendDonorLoginMail('donor@example.com', 'Petar', 'the-token', true);
+
+        self::assertSame(
+            self::BASE_URL . '/donor/verifyEmail?token=the-token&baric=1',
+            $this->renderedData('magicLink')['loginUrl'] ?? null,
+        );
+    }
+
     public function testTheRegistrationMailCarriesTheVerificationToken(): void
     {
         $mailer = $this->mailer('development', expectSmtp: true, expectMailerSend: false);

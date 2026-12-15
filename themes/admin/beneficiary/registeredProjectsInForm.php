@@ -26,6 +26,10 @@
                     <label>Amount</label>
                     <input class="input registeredAmountInput" type="number" value="<?=$registeredPeriod['amount']?>">
                 </div>
+                <div class="inputContainer registeredBaricContainer">
+                    <?php // Wrapped, not for=: rows are cloned from the template, so ids would repeat. ?>
+                    <label>Pogođen eksplozijom u Bariču <input class="registeredBaricInput" type="checkbox" value="1"<?= !empty($registeredPeriod['isBaric']) ? ' checked' : '' ?>></label>
+                </div>
                 <?php
                     $confirmed = $confirmedAmounts[$registeredPeriod['project'] . '_' . $registeredPeriod['period']] ?? 0;
                     $pct = $registeredPeriod['amount'] > 0 ? round($confirmed / $registeredPeriod['amount'] * 100) : 0;
@@ -64,6 +68,9 @@
         <div class="inputContainer">
             <label>Amount</label>
             <input class="input registeredAmountInput" type="number">
+        </div>
+        <div class="inputContainer registeredBaricContainer">
+            <label>Pogođen eksplozijom u Bariču <input class="registeredBaricInput" type="checkbox" value="1"></label>
         </div>
         <button class="deleteRegisteredPeriod btn red">Delete</button>
     </div>

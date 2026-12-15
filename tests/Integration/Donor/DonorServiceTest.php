@@ -31,7 +31,7 @@ final class DonorServiceTest extends IntegrationTestCase
     /** @var list<array{string, string, bool}> calls to MagicLinkService::requestMagicLink */
     private array $linksIssued = [];
 
-    /** @var list<array{string, ?string, string}> calls to Mailer::sendDonorLoginMail */
+    /** @var list<array{string, ?string, string, bool}> calls to Mailer::sendDonorLoginMail */
     private array $mailsSent = [];
 
     protected function setUp(): void
@@ -89,7 +89,16 @@ final class DonorServiceTest extends IntegrationTestCase
         $service->requestLoginLink('known@example.com');
 
         self::assertSame([['known@example.com', 'donor', false]], $this->linksIssued);
-        self::assertSame([['known@example.com', $donor->getDisplayName(), 'issued-token']], $this->mailsSent);
+        self::assertSame([['known@example.com', $donor->getDisplayName(), 'issued-token', false]], $this->mailsSent);
+    }
+
+    public function testABaricRequestAsksForABaricLink(): void
+    {
+        $this->createDonor('known@example.com');
+
+        $this->donorService()->requestLoginLink('known@example.com', true);
+
+        self::assertTrue($this->mailsSent[0][3]);
     }
 
     public function testAnAddressNobodyRegisteredIsAnsweredWithSilence(): void
@@ -307,8 +316,8 @@ final class DonorServiceTest extends IntegrationTestCase
     {
         $mailer = $this->createStub(Mailer::class);
         $mailer->method('sendDonorLoginMail')->willReturnCallback(
-            function (string $email, string $displayName, string $token): void {
-                $this->mailsSent[] = [$email, $displayName, $token];
+            function (string $email, string $displayName, string $token, bool $markBaric = false): void {
+                $this->mailsSent[] = [$email, $displayName, $token, $markBaric];
             },
         );
 
