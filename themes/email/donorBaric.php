@@ -15,9 +15,9 @@ $this->layout('emailTheme::emailCard', ['data' => $data]) ?>
 
 <p><b>Pozivamo sve naše dosadašnje donatore iz Bariča i okoline koji su pretrpeli posledice ove tragedije da isprate sledeće korake:</b></p>
 
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin: 24px 0; background: #F2F2F2;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#F2F2F2" style="margin: 24px 0; background-color: #F2F2F2;">
     <tr>
-        <td style="padding: 28px 32px;">
+        <td bgcolor="#F2F2F2" style="padding: 32px 36px; background-color: #F2F2F2;">
             <p style="margin: 0 0 18px 0; text-align: center; font-size: 12px; font-weight: 700; letter-spacing: 2px;">AKO STE POGOĐENI</p>
             <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="font-size: 14px; line-height: 1.6;">
                 <tr>
@@ -34,7 +34,7 @@ $this->layout('emailTheme::emailCard', ['data' => $data]) ?>
                 </tr>
             </table>
             <p style="margin: 28px 0 0 0; text-align: center;">
-                <a href="https://mrezasolidarnosti.org/" target="_blank" style="display: inline-block; padding: 14px 36px; border-radius: 30px; background: #2700EB; color: #FFFFFF; font-size: 16px; font-weight: 700; text-decoration: none;">Prijavi se za podršku</a>
+                <a href="https://mrezasolidarnosti.org/" target="_blank" style="display: inline-block; padding: 18px 40px; border-radius: 40px; background-color: #262185; color: #FFFFFF; font-size: 17px; font-weight: 700; text-decoration: none;">Prijavi se za podršku</a>
             </p>
         </td>
     </tr>

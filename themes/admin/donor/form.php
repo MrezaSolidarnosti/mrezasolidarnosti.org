@@ -3,6 +3,7 @@
 use Skeletor\Form\InputGroup\InputGroup;
 use Skeletor\Form\InputGroup\InputGroupWidth;
 use Skeletor\Form\InputTypes\ContentEditor\ContentEditor;
+use Skeletor\Form\InputTypes\Input\Checkbox;
 use Skeletor\Form\InputTypes\Input\Email;
 use Skeletor\Form\InputTypes\Input\Hidden;
 use Skeletor\Form\InputTypes\Input\Password;
@@ -37,6 +38,12 @@ $donationOptionsSelect = (new Select('wantsToDonateTo', $donationOptionsCollecti
 $isActive = [1 => 'Da', 0 => 'Ne'];
 $isActiveCollection = (new OptionCollection(new Option('1', 'Da')))->fromArray($isActive, $data['model']?->isActive);
 $isActiveSelect = (new Select('isActive', $isActiveCollection, 'Aktivno'));
+// The column is three-state (yes / no / never answered) and a checkbox only posts two, so
+// the hidden field carries what it was: unticked then means "no" only for a donor who had
+// answered, and a never-answered donor stays NULL however often the form is saved.
+$baricValue = $data['model']?->affectedByBarich;
+$baricCheckbox = new Checkbox('affectedByBarich', $baricValue === true, 'Pogođen eksplozijom u Bariču');
+$baricWas = new Hidden('affectedByBarichWas', $baricValue === null ? '' : ($baricValue ? '1' : '0'));
 $projects = [];
 foreach ($data['model']?->projects ?? [] as $project) {
     $projects[] = $project->id;
@@ -53,7 +60,9 @@ $form->addTab((new Tab('Osnovne Info'))
     ->addInputGroup($inputGroup1)
     ->addInputGroup((new InputGroup())
         ->addInput($firstName)
-        ->addInput($isActiveSelect))
+        ->addInput($isActiveSelect)
+        ->addInput($baricCheckbox)
+        ->addInput($baricWas))
     ->addInputGroup((new InputGroup())
         ->addInput($lastName)
         ->addInput($donationOptionsSelect))
