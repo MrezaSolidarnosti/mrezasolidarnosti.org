@@ -21,7 +21,7 @@
 
         <p><?=$this->t('Tragični događaj u Bariču nametnuo je potrebu da reagujemo bez odlaganja i da ono što smo do sada zajedno izgradili stavimo u službu ljudi kojima je u ovom trenutku pomoć potrebna.')?></p>
 
-        <p><?=$this->t('Podršku ćemo u ovoj situaciji usmeriti na ljude iz Bariča i okoline koji su deo Mreže solidarnosti: naše dosadašnje donatore koji su pretrpeli posledice eksplozije, kao i članove školskih zajednica i pripadnike akademske zajednice. To uključuje nastavno i nenastavno osoblje škola i visokoškolskih ustanova, kao i studente.')?></p>
+        <p><?=$this->t('Podršku ćemo u ovoj situaciji usmeriti na ljude iz Bariča i okoline koji su deo Mreže solidarnosti: naše dosadašnje donatore koji su pretrpeli posledice eksplozije, kao i članove školske i akademske zajednice. To uključuje nastavno i nenastavno osoblje škola i visokoškolskih ustanova, kao i studente.')?></p>
 
         <p><?=$this->t('Mreža nastavlja da funkcioniše po svom specifičnom modelu rada, zasnovanom na principu neposredne podrške, koji omogućava da se ljudi kojima je pomoć potrebna direktno povežu sa onima koji žele da im pomognu. Posredstvom Mreže možete da odredite iznos i kategoriju svoje donacije, a podrška se organizuje kroz postojeće mreže i zajednice, bez centralnog fonda. Tako se donacije brzo usmeravaju tamo gde su potrebne, od čoveka čoveku (peer-to-peer).')?></p>
 

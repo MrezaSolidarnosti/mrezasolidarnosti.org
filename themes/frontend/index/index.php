@@ -11,15 +11,15 @@
 ?>
 <section class="baricNotice">
     <div class="baricNoticeText">
-        <h2><?=$this->t('Donatori iz Bariča i okoline - prijavite se za podršku')?></h2>
-        <p><?=$this->t('Ako ste do sada donirali Mreži, a pretrpeli ste posledice eksplozije u Bariču, javite nam se.')?></p>
+        <h2><?=$this->t('Donirali ste kroz Mrežu, a sada je vaša kuća oštećena u eksploziji u Bariču? Javite nam se.')?></h2>
+        <p><?=$this->t('Prijavi štetu i donatori Mreže će sada tebi poslati pomoć.')?></p>
     </div>
     <div class="baricNoticeActions">
         <a class="buttonPrimary"
            href="<?=$this->localizeUrl('/logovanje?baric=1')?>"
-           title="<?=$this->t('Prijavi se za podršku')?>"><?=$this->t('Prijavi se za podršku')?></a>
+           title="<?=$this->t('Prijavi se')?>"><?=$this->t('Prijavi se')?></a>
         <button type="button" class="baricNoticeInfo" aria-haspopup="dialog" aria-controls="baricNoticeDialog">
-            <?=$this->t('Šta to znači?')?>
+            <?=$this->t('Ko može da se prijavi?')?>
         </button>
     </div>
 </section>
@@ -95,8 +95,8 @@
                     <path d="M10 20v-4h4v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
                 </svg>
             </span>
-            <h4><?=$this->t('Školska zajednica')?></h4>
-            <p><?=$this->t('zaposleni, učenici, roditelji i ostali članovi mikrozajednice')?></p>
+            <h4><?=$this->t('Zaposleni u školama')?></h4>
+            <p><?=$this->t('nastavno i nenastavno osoblje')?></p>
         </li>
         <li>
             <span class="baricHeroIcon">
@@ -106,7 +106,7 @@
                 </svg>
             </span>
             <h4><?=$this->t('Akademska zajednica')?></h4>
-            <p><?=$this->t('nastavno i nenastavno osoblje na visokoškolskim ustanovama i studenti')?></p>
+            <p><?=$this->t('zaposleni na visokoškolskim ustanovama i studenti')?></p>
         </li>
     </ul>
 

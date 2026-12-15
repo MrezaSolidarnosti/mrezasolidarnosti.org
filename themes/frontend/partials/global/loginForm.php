@@ -17,7 +17,7 @@
                 <path d="M8.33196 7.91999C8.50973 8.09271 8.74784 8.18934 8.9957 8.18934C9.24357 8.18934 9.48168 8.09271 9.65945 7.91999L16.9269 0.652499C16.9759 0.603306 17.0102 0.541509 17.026 0.473981C17.0419 0.406453 17.0388 0.335842 17.0169 0.27C16.9344 8.94068e-08 16.7019 0 16.4994 0H1.49947C1.28947 0 1.06447 8.94068e-08 0.98197 0.27C0.960124 0.335842 0.95697 0.406453 0.972859 0.473981C0.988748 0.541509 1.02306 0.603306 1.07197 0.652499L8.33196 7.91999Z" fill="#262185"/>
             </svg>
         </div>
-        <input name="email" aria-label="email" type="email" placeholder="email@example.com">
+        <input name="email" aria-label="email" type="email" placeholder="<?=htmlentities($placeholder ?? 'email@example.com')?>">
     </div>
     <?php if(!empty($block['buttonText'])): ?>
         <button type="submit" title="<?=htmlentities($block['buttonText'])?>" class="buttonPrimary centered">
