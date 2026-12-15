@@ -38,6 +38,15 @@ class Donor implements FilterInterface
             Csrf::TOKEN_NAME => $postData[Csrf::TOKEN_NAME],
         ];
 
+        // Barič: a ticked box is "yes"; an unticked one is "no" only if the donor had already
+        // answered (affectedByBarichWas, from the form). Otherwise the key stays absent so
+        // AbstractFactory leaves the column alone and NULL keeps meaning "never answered".
+        if (!empty($postData['affectedByBarich'])) {
+            $data['affectedByBarich'] = true;
+        } elseif (($postData['affectedByBarichWas'] ?? '') !== '') {
+            $data['affectedByBarich'] = false;
+        }
+
         // Parse paymentMethods rows from form
         // JS sends: paymentMethods[idx][project], paymentMethods[idx][paymentType],
         //           paymentMethods[idx][monthly], paymentMethods[idx][amount], paymentMethods[idx][currency]

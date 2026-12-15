@@ -44,6 +44,28 @@ final class DonorFilterTest extends TestCase
         self::assertSame([], $result['paymentMethods']);
     }
 
+    public function testATickedBaricBoxIsYes(): void
+    {
+        $post = $this->postData() + ['affectedByBarich' => 'on', 'affectedByBarichWas' => ''];
+
+        self::assertTrue($this->filter()->filter($post)['affectedByBarich']);
+    }
+
+    public function testUntickingAnAnsweredBaricBoxIsNo(): void
+    {
+        $post = $this->postData() + ['affectedByBarichWas' => '1'];
+
+        self::assertFalse($this->filter()->filter($post)['affectedByBarich']);
+    }
+
+    public function testAnUntickedBoxLeavesANeverAnsweredDonorAlone(): void
+    {
+        // Absent key = AbstractFactory leaves the column NULL ("never answered").
+        $post = $this->postData() + ['affectedByBarichWas' => ''];
+
+        self::assertArrayNotHasKey('affectedByBarich', $this->filter()->filter($post));
+    }
+
     public function testFilterThrowsWhenValidatorFails(): void
     {
         $filter = new DonorFilter($this->validator(valid: false));
@@ -73,6 +95,11 @@ final class DonorFilterTest extends TestCase
                 ['paymentType' => '2', 'project' => '3', 'monthly' => '1', 'amount' => '100', 'currency' => '2'],
             ],
         ];
+    }
+
+    private function filter(): DonorFilter
+    {
+        return new DonorFilter($this->validator(valid: true));
     }
 
     private function validator(bool $valid): DonorValidator
