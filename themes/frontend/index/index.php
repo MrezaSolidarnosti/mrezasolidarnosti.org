@@ -95,8 +95,8 @@
                     <path d="M10 20v-4h4v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
                 </svg>
             </span>
-            <h4><?=$this->t('Zaposleni u školama')?></h4>
-            <p><?=$this->t('nastavno i nenastavno osoblje')?></p>
+            <h4><?=$this->t('Školska zajednica')?></h4>
+            <p><?=$this->t('zaposleni, učenici, roditelji i ostali članovi mikrozajednice')?></p>
         </li>
         <li>
             <span class="baricHeroIcon">
@@ -106,7 +106,7 @@
                 </svg>
             </span>
             <h4><?=$this->t('Akademska zajednica')?></h4>
-            <p><?=$this->t('zaposleni na visokoškolskim ustanovama i studenti')?></p>
+            <p><?=$this->t('nastavno i nenastavno osoblje na visokoškolskim ustanovama i studenti')?></p>
         </li>
     </ul>
 
