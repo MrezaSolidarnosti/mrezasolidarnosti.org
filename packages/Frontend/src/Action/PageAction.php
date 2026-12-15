@@ -55,7 +55,7 @@ class PageAction extends BaseAction
             }
             // Before the isLoginProtected check below: /doniraj is a protected page, so an
             // anonymous visitor would get a 404 instead of being sent to registration.
-            if ($redirect = $this->resolveRedirectsBasedOnSession($slug)) {
+            if ($redirect = $this->resolveRedirectsBasedOnSession($slug, $request->getQueryParams())) {
                 return $redirect;
             }
 
@@ -63,6 +63,9 @@ class PageAction extends BaseAction
                 throw new NotFoundException();
             }
 
+            // The Barič CTA links to pages with ?baric=1; templates (app/login) swap in the
+            // Barič copy on that flag rather than needing a page of their own.
+            $this->setGlobalVariable('isBaricRequest', !empty($request->getQueryParams()['baric']));
             $this->setSEO($page);
             $this->setGlobalVariable(
                 'canonical',
@@ -82,8 +85,17 @@ class PageAction extends BaseAction
         ]);
     }
 
-    function resolveRedirectsBasedOnSession($slug): ?\GuzzleHttp\Psr7\Response
+    function resolveRedirectsBasedOnSession($slug, array $query = []): ?\GuzzleHttp\Psr7\Response
     {
+        // The Barič CTA links to the login page with ?baric=1. A donor who is already logged
+        // in has nothing to log into - the application card is on the profile page - so send
+        // them there instead of through the generic post-login redirect below. Both locales'
+        // slugs, since this one is reached from a hardcoded link rather than the nav.
+        if ($this->session->isDonor()
+            && !empty($query['baric'])
+            && in_array($slug, ['logovanje', 'login'], true)) {
+            return $this->redirect($this->locale->localizeUrl('/korisnicki-podaci'));
+        }
         // @TODO add english slugs, check what else is required
         if ($this->session->isLoggedIn()
             && in_array($slug, ['registracija-donatora', 'logovanje', 'potvrdi-email'], true)) {

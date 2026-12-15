@@ -363,3 +363,64 @@
     color:white;
   }
 }
+
+/* Badge above the login form when the visitor arrives from the Barič CTA (?baric=1). */
+.baricLoginWrapper {
+  padding:4rem 1.25rem;
+  background:var(--colorBackgroundGray);
+  @media(max-width:768px) {
+    padding:2rem 1.25rem;
+  }
+}
+
+/* One card for the whole Barič login: badge, copy and form, left aligned. */
+.baricLoginCard {
+  max-width:520px;
+  margin:0 auto;
+  padding:2.5rem;
+  border-radius:16px;
+  background:white;
+  @media(max-width:600px) {
+    padding:1.5rem;
+  }
+
+  h1 {
+    @include typography.type(h3);
+    color:var(--colorDarkBlue);
+    text-align:left;
+    margin-top:1rem;
+  }
+
+  &> p {
+    @include typography.type(text);
+    line-height:1.6;
+    color:var(--colorDarkBlue);
+    text-align:left;
+    margin-top:0.75rem;
+  }
+
+  // The form's own chrome comes from components/_form.scss via #loginAction; only the
+  // spacing and the full-width button change inside the card.
+  #loginAction {
+    margin-top:2rem;
+  }
+
+  .buttonPrimary {
+    width:100%;
+    justify-content:center;
+  }
+}
+
+.baricLoginBadge {
+  display:flex;
+  align-items:center;
+  gap:0.45rem;
+  width:max-content;
+  max-width:100%;
+  padding:0.4rem 0.75rem;
+  border-radius:999px;
+  background:var(--colorBeige);
+  color:var(--colorDarkBlue);
+  @include typography.type(caption);
+  font-weight:600;
+}
