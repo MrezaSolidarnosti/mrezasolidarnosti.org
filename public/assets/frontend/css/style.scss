@@ -18,6 +18,7 @@
 @use 'components/lineGrid';
 @use 'components/form';
 @use 'components/instructionsTable';
+@use 'components/baricNotice';
 
 @use 'sections/howItWorks';
 @use 'sections/whyWeAreDifferent';
@@ -37,6 +38,7 @@
 @use 'pages/post';
 @use 'pages/confirmMagicLink';
 @use 'pages/page';
+@use 'pages/baricLetter';
 
 @use 'gallery';
 @use 'chart';

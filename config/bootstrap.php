@@ -387,6 +387,13 @@ $container->set(Engine::class, function() use ($container) {
         $plates->registerFunction('localizeUrl', function (string $url) use ($locale) {
             return $locale->localizeUrl($url);
         });
+        // localePath() keeps a fixed, non-page route on the active language. localizeUrl()
+        // can only translate slugs it finds in the page translation groups and returns
+        // anything else untouched, which would drop an /en visitor back to the default
+        // locale — hardcoded routes (e.g. the Barič letter) use this instead.
+        $plates->registerFunction('localePath', function (string $path) use ($locale) {
+            return $locale->localize($path);
+        });
         // absUrl() forces a leading slash on internal links, so a relative value (e.g. a
         // slug-less nav URL) can't resolve against — and compound onto — the /en/ path.
         $plates->registerFunction('absUrl', function (string $url) {
@@ -400,6 +407,7 @@ $container->set(Engine::class, function() use ($container) {
         }
     } else {
         $plates->registerFunction('localizeUrl', function (string $url) { return $url; });
+        $plates->registerFunction('localePath', function (string $path) { return $path; });
     }
     if (!$useTranslator) {
         $plates->registerFunction('t', function ($string) { return $string; });

@@ -184,6 +184,25 @@ class DonorRepository extends TableViewRepository implements LoginRepositoryInte
     }
 
     /**
+     * Sets only the Barič answer, leaving the rest of the profile untouched - the donor's
+     * application is made from its own card, not from the name form.
+     */
+    public function updateAffectedByBarich(int $donorId, bool $affectedByBarich): void
+    {
+        $donor = $this->entityManager
+            ->getRepository(Donor::class)
+            ->find($donorId);
+
+        if (!$donor) {
+            return;
+        }
+
+        $donor->affectedByBarich = $affectedByBarich;
+
+        $this->entityManager->flush();
+    }
+
+    /**
      * Whether the donor has at least one instruction that actually reached a beneficiary
      * (Transaction::getRealisedStatuses(): CONFIRMED or PAID). Gates the Barič checkbox.
      */

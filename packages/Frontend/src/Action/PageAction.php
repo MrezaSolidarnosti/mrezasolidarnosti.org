@@ -53,12 +53,14 @@ class PageAction extends BaseAction
             if (!$page) {
                 throw new NotFoundException();
             }
-            if($page->isLoginProtected && !$this->session->isLoggedIn()) {
-                throw new NotFoundException();
-            }
-
+            // Before the isLoginProtected check below: /doniraj is a protected page, so an
+            // anonymous visitor would get a 404 instead of being sent to registration.
             if ($redirect = $this->resolveRedirectsBasedOnSession($slug)) {
                 return $redirect;
+            }
+
+            if($page->isLoginProtected && !$this->session->isLoggedIn()) {
+                throw new NotFoundException();
             }
 
             $this->setSEO($page);
@@ -86,6 +88,14 @@ class PageAction extends BaseAction
         if ($this->session->isLoggedIn()
             && in_array($slug, ['registracija-donatora', 'logovanje', 'potvrdi-email'], true)) {
             return $this->redirect($this->locale->localizeUrl('/instrukcije-za-uplatu'));
+        }
+        // The mirror image: donating needs a donor account, and the donate page renders an
+        // empty form without one (see Blocks\BlockViewFilters\Donate), so send a visitor who
+        // is not a donor to registration first. This is what makes it safe for any link to
+        // point at /doniraj unconditionally. Both locales' slugs, since the slug arrives
+        // untranslated.
+        if (!$this->session->isLoggedIn() && in_array($slug, ['doniraj', 'donate'], true)) {
+            return $this->redirect($this->locale->localizeUrl('/registracija-donatora'));
         }
         return null;
     }

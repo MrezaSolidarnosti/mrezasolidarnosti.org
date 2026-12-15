@@ -1,0 +1,365 @@
+@use '../setup/typography';
+@use '../setup/buttons';
+
+/*
+ * Barič support notice — the strip above the homepage content and the dialog behind
+ * "Šta to znači?". Both are hardcoded in themes/frontend/index/index.php; delete this file
+ * and its @use when the call for applications closes.
+ */
+.baricNotice {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:2rem;
+  padding:1.25rem 4.25rem;
+  background:var(--colorBeige);
+  @media(max-width:1080px) {
+    padding:1.25rem 1.25rem;
+  }
+  @media(max-width:768px) {
+    flex-direction:column;
+    align-items:flex-start;
+    gap:1rem;
+  }
+
+  h2 {
+    @include typography.type(h4);
+    color:var(--colorDarkBlue);
+  }
+
+  // The announcement is secondary to the page it sits above, so its call to action takes the
+  // small button rather than the page-level medium one.
+  .buttonPrimary {
+    @include buttons.button(small, primary);
+  }
+
+  p {
+    @include typography.type(text);
+    color:var(--colorDarkBlue);
+    margin-top:0.25rem;
+  }
+}
+
+.baricNoticeActions {
+  display:flex;
+  align-items:center;
+  gap:1.5rem;
+  flex-shrink:0;
+  // Stays a row on mobile; wrap is the escape hatch for the narrowest phones rather than a
+  // breakpoint, so the two only separate when they genuinely cannot fit.
+  flex-wrap:wrap;
+  @media(max-width:480px) {
+    gap:1rem;
+  }
+
+  // A button, not a link: it opens a dialog rather than going anywhere, but it reads as the
+  // secondary action next to the primary one.
+  .baricNoticeInfo {
+    @include typography.type(text);
+    padding:0;
+    border:none;
+    background:transparent;
+    color:var(--colorDarkBlue);
+    text-decoration:underline;
+    cursor:pointer;
+    transition:0.3s ease color;
+    &:hover {
+      color:var(--colorOrange);
+    }
+  }
+}
+
+.baricNoticeDialog {
+  width:560px;
+  max-width:calc(100% - 2.5rem);
+  margin:auto;
+  padding:2.5rem;
+  border:none;
+  border-radius:20px;
+  background:white;
+  color:var(--colorDarkBlue);
+  @media(max-width:600px) {
+    padding:1.5rem;
+  }
+
+  &::backdrop {
+    background:rgba(0, 0, 0, 0.5);
+  }
+
+  h2 {
+    @include typography.type(h3);
+    color:var(--colorDarkBlue);
+  }
+
+  &> p {
+    @include typography.type(text);
+    color:var(--colorDarkBlue);
+    margin-top:1rem;
+  }
+
+  h3 {
+    @include typography.type(h5);
+    color:var(--colorDarkBlue);
+    text-transform:uppercase;
+    letter-spacing:0.04em;
+    margin-top:2rem;
+  }
+}
+
+.baricNoticeChecks {
+  margin-top:0.75rem;
+  list-style:none;
+  padding-left:0;
+  display:flex;
+  flex-direction:column;
+  gap:0.75rem;
+
+  li {
+    display:flex;
+    align-items:flex-start;
+    gap:0.75rem;
+    @include typography.type(text);
+    color:var(--colorDarkBlue);
+    line-height:1.5;
+  }
+
+  svg {
+    flex-shrink:0;
+    margin-top:0.25rem;
+    color:var(--colorGrassGreen);
+  }
+}
+
+.baricNoticeSteps {
+  margin-top:0.75rem;
+  display:flex;
+  flex-direction:column;
+  gap:0.75rem;
+  // The numbers are the counter, so the markup stays a plain ordered list.
+  counter-reset:baricStep;
+  list-style:none;
+  padding-left:0;
+
+  li {
+    display:flex;
+    align-items:flex-start;
+    gap:0.75rem;
+    @include typography.type(text);
+    color:var(--colorDarkBlue);
+    line-height:1.5;
+    counter-increment:baricStep;
+
+    &:before {
+      content:counter(baricStep);
+      flex-shrink:0;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      width:22px;
+      height:22px;
+      margin-top:0.1rem;
+      border-radius:50%;
+      background:var(--colorDarkBlue);
+      color:white;
+      font-size:0.75rem;
+      font-weight:600;
+    }
+  }
+}
+
+.baricNoticeDialogActions {
+  display:flex;
+  gap:1rem;
+  margin-top:2rem;
+
+  .buttonPrimary {
+    @include buttons.button(small, primary);
+  }
+
+  .buttonSecondary {
+    @include buttons.button(small, secondary);
+  }
+
+  a, button {
+    flex:1;
+    text-align:center;
+  }
+
+  @media(max-width:480px) {
+    flex-direction:column;
+    // The button mixin sets width:max-content, so flex:1 only stretches them along the
+    // column's main axis (height) — the width has to be overridden explicitly. It has to
+    // match on the class too: the @include above emits .baricNoticeDialogActions
+    // .buttonPrimary, which outranks a bare element selector here.
+    .buttonPrimary,
+    .buttonSecondary {
+      width:100%;
+    }
+  }
+}
+
+/* ---- Barič appeal card ------------------------------------------------- */
+
+.baricHero {
+  // Same content column as .banner: 1312px, with the 4.25rem gutter taking over once the
+  // viewport is too narrow for the auto margins to do anything (1312 + 2 x 68px).
+  max-width:1312px;
+  margin:1.5rem auto;
+  padding:2.5rem;
+  @media(max-width:1448px) {
+    margin:1.5rem 4.25rem;
+  }
+  border-radius:24px;
+  background:var(--colorDarkBlue);
+  color:white;
+  @media(max-width:1080px) {
+    margin:1.5rem 1.25rem;
+  }
+  @media(max-width:600px) {
+    padding:1.5rem;
+    border-radius:16px;
+  }
+
+  &> h2 {
+    @include typography.type(h1);
+    color:white;
+    margin-top:1rem;
+    @media(max-width:768px) {
+      @include typography.type(h2);
+      color:white;
+    }
+  }
+}
+
+.baricHeroBadge {
+  display:inline-block;
+  padding:0.4rem 0.75rem;
+  border-radius:999px;
+  background:var(--colorGreen);
+  color:var(--colorDarkBlue);
+  @include typography.type(caption);
+  font-weight:700;
+  text-transform:uppercase;
+  letter-spacing:0.08em;
+}
+
+.baricHeroIntro {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:2rem;
+  margin-top:1rem;
+  @media(max-width:900px) {
+    flex-direction:column;
+    align-items:flex-start;
+    gap:1.5rem;
+  }
+
+  p {
+    @include typography.type(text);
+    line-height:1.6;
+    max-width:620px;
+  }
+}
+
+// Green on dark blue: the shared button variants are all built for a light background, so
+// this one is local to the card.
+.baricHeroDonate {
+  @include buttons.buttonBase;
+  @include buttons.buttonSize(small);
+  flex-shrink:0;
+  background:var(--colorGreen);
+  color:var(--colorDarkBlue);
+  border:1px solid var(--colorGreen);
+  &:hover {
+    background:var(--colorOrange);
+    border:1px solid var(--colorOrange);
+    color:white;
+  }
+}
+
+.baricHeroLabel {
+  @include typography.type(h5);
+  color:var(--colorGreen);
+  text-transform:uppercase;
+  letter-spacing:0.08em;
+  margin-top:2rem;
+}
+
+.baricHeroGroups,
+.baricHeroNotes {
+  display:grid;
+  gap:1rem;
+  margin-top:0.75rem;
+  // `main ul` (pages/_page.scss) turns bullets back on for prose lists; these are card grids.
+  list-style:none;
+  padding-left:0;
+
+  h4 {
+    @include typography.type(h4);
+  }
+
+  p {
+    @include typography.type(caption);
+    line-height:1.6;
+    margin-top:0.5rem;
+  }
+}
+
+.baricHeroGroups {
+  grid-template-columns:repeat(3, 1fr);
+  @media(max-width:900px) {
+    grid-template-columns:1fr;
+  }
+
+  li {
+    padding:1.25rem;
+    border-radius:16px;
+    background:white;
+    color:var(--colorDarkBlue);
+  }
+
+  h4 {
+    margin-top:1rem;
+  }
+}
+
+// The icon tile: a filled square so the glyph reads against the white card.
+.baricHeroIcon {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  width:36px;
+  height:36px;
+  border-radius:10px;
+  background:var(--colorGreen);
+  color:var(--colorDarkBlue);
+}
+
+.baricHeroNotes {
+  grid-template-columns:repeat(2, 1fr);
+  margin-top:1rem;
+  @media(max-width:768px) {
+    grid-template-columns:1fr;
+  }
+
+  li {
+    padding:1.25rem;
+    border-radius:16px;
+    border:1px solid rgba(255, 255, 255, 0.25);
+  }
+}
+
+.baricHeroLetter {
+  display:inline-flex;
+  align-items:center;
+  gap:0.5rem;
+  margin-top:1.75rem;
+  color:var(--colorGreen);
+  text-decoration:underline;
+  @include typography.type(nav);
+  transition:0.3s ease color;
+  &:hover {
+    color:white;
+  }
+}
