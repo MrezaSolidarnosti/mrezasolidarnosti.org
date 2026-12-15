@@ -47,6 +47,12 @@ class Donor implements FilterInterface
             $data['affectedByBarich'] = false;
         }
 
+        // "Barič mail sent": only the admin form posts the companion hidden field, so any other
+        // caller of this filter leaves the column alone instead of resetting it to "no".
+        if (array_key_exists('baricMailSentShown', $postData)) {
+            $data['baricMailSent'] = !empty($postData['baricMailSent']);
+        }
+
         // Parse paymentMethods rows from form
         // JS sends: paymentMethods[idx][project], paymentMethods[idx][paymentType],
         //           paymentMethods[idx][monthly], paymentMethods[idx][amount], paymentMethods[idx][currency]

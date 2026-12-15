@@ -44,6 +44,8 @@ $isActiveSelect = (new Select('isActive', $isActiveCollection, 'Aktivno'));
 $baricValue = $data['model']?->affectedByBarich;
 $baricCheckbox = new Checkbox('affectedByBarich', $baricValue === true, 'Pogođen eksplozijom u Bariču');
 $baricWas = new Hidden('affectedByBarichWas', $baricValue === null ? '' : ($baricValue ? '1' : '0'));
+$baricMailCheckbox = new Checkbox('baricMailSent', (bool) $data['model']?->baricMailSent, 'Poslat mail za Barič');
+$baricMailShown = new Hidden('baricMailSentShown', '1');
 $projects = [];
 foreach ($data['model']?->projects ?? [] as $project) {
     $projects[] = $project->id;
@@ -62,7 +64,9 @@ $form->addTab((new Tab('Osnovne Info'))
         ->addInput($firstName)
         ->addInput($isActiveSelect)
         ->addInput($baricCheckbox)
-        ->addInput($baricWas))
+        ->addInput($baricWas)
+        ->addInput($baricMailCheckbox)
+        ->addInput($baricMailShown))
     ->addInputGroup((new InputGroup())
         ->addInput($lastName)
         ->addInput($donationOptionsSelect))

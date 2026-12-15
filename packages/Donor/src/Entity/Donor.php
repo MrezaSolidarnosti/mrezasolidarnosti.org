@@ -90,6 +90,13 @@ class Donor implements AuthenticatableInterface
     #[ORM\Column(type: Types::BOOLEAN, nullable: true)]
     public ?bool $affectedByBarich = null;
 
+    /**
+     * Operator bookkeeping: the Barič mail has been sent to this donor. Ticked by hand in the
+     * admin donor form - nothing in the app sends or reads it.
+     */
+    #[ORM\Column(type: Types::BOOLEAN, options: ['default' => false])]
+    public bool $baricMailSent = false;
+
     #[ORM\OneToMany(targetEntity: PaymentMethod::class, mappedBy: 'donor')]
     public Collection $paymentMethods;
     #[ORM\OneToMany(targetEntity: Transaction::class, mappedBy: 'donor')]

@@ -187,6 +187,7 @@ class Donor extends TableView
                     false => 'Ne',
                     null => '',
                 },
+                'baricMailSent' => $donor->baricMailSent ? 'Da' : 'Ne',
                 'createdAt' => $donor->getCreatedAt()->format('d.m.Y'),
             ];
             $items[] = [
@@ -213,6 +214,7 @@ class Donor extends TableView
             ['name' => 'affectedByBarich', 'label' => 'Barič', 'filterData' => [
                 1 => 'Da', 0 => 'Ne', 'null' => 'Nije odgovoreno',
             ]],
+            ['name' => 'baricMailSent', 'label' => 'Barič mail', 'filterData' => [1 => 'Da', 0 => 'Ne']],
             ['name' => 'createdAt', 'label' => 'Registrovan'],
         ];
 
