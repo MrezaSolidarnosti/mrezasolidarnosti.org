@@ -41,7 +41,7 @@ return [
 
     // Hardcoded Barič appeal letter. Must stay above the catch-all /{slug}, which would
     // otherwise try to resolve it as a page and 404.
-    [['GET'], '/pismo-mreze-solidarnosti', \Solidarity\Frontend\Action\BaricLetter::class],
+    [['GET'], '/pismo-mreze-solidarnosti-za-baric', \Solidarity\Frontend\Action\BaricLetter::class],
 
     [['GET'], '/{slug}', PageAction::class],
 

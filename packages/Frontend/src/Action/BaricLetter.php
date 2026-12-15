@@ -13,18 +13,18 @@ use Solidarity\Frontend\Service\Locale;
 use Solidarity\Frontend\Service\Session;
 
 /**
- * The Barič appeal letter at /pismo-mreze-solidarnosti.
+ * The Barič appeal letter at /pismo-mreze-solidarnosti-za-baric.
  *
  * Hardcoded, like the homepage strip and appeal card that link to it: the text is fixed and
  * tied to one event, so it lives in a template rather than as a page in the editor. The
  * route is locale-agnostic (Locale::detectFromRequest strips the prefix before routing), so
- * /en/pismo-mreze-solidarnosti renders the same template with t() supplying the English.
+ * /en/pismo-mreze-solidarnosti-za-baric renders the same template with t() supplying the English.
  * Remove this action, its route and themes/frontend/baric/letter.php together with the
  * homepage banner when the appeal closes.
  */
 class BaricLetter extends BaseAction
 {
-    public const SLUG = '/pismo-mreze-solidarnosti';
+    public const SLUG = '/pismo-mreze-solidarnosti-za-baric';
 
     public function __construct(
         Logger $logger,
