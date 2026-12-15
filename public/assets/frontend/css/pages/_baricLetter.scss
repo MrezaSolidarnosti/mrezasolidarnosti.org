@@ -4,6 +4,15 @@
  * The Barič appeal letter (/pismo-mreze-solidarnosti). Hardcoded page — delete with the
  * homepage banner, its action and template.
  */
+/*
+ * main only carries the grey background when a donor is logged in (main.loggedIn, see
+ * setup/_base.scss), so the white letter card sat on white for everyone else. The wrapper
+ * gives the page its own background in both states.
+ */
+.baricLetterPage {
+  background:var(--colorBackgroundGray);
+}
+
 .baricLetter {
   max-width:760px;
   margin:0 auto;
@@ -21,7 +30,11 @@
 }
 
 .baricLetterBack {
-  display:inline-flex;
+  // flex, not inline-flex: the badge that follows is inline-block and would otherwise sit
+  // on the same line as the back link instead of below it.
+  display:flex;
+  width:max-content;
+  max-width:100%;
   align-items:center;
   gap:0.5rem;
   margin-bottom:1.5rem;

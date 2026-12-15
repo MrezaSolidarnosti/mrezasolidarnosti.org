@@ -1,5 +1,6 @@
 <?php $this->layout('layout::standard') ?>
 
+<div class="baricLetterPage">
 <section class="baricLetter">
     <a class="baricLetterBack" href="<?=$this->localePath('/')?>">
         <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -34,3 +35,4 @@
         <img class="baricLetterMark" src="<?=FRONT_ASSET_URL?>/images/logoBlueMobile.svg" alt="" width="33" height="34">
     </article>
 </section>
+</div>
