@@ -53,14 +53,19 @@ class PageAction extends BaseAction
             if (!$page) {
                 throw new NotFoundException();
             }
+            // Before the isLoginProtected check below: /doniraj is a protected page, so an
+            // anonymous visitor would get a 404 instead of being sent to registration.
+            if ($redirect = $this->resolveRedirectsBasedOnSession($slug, $request->getQueryParams())) {
+                return $redirect;
+            }
+
             if($page->isLoginProtected && !$this->session->isLoggedIn()) {
                 throw new NotFoundException();
             }
 
-            if ($redirect = $this->resolveRedirectsBasedOnSession($slug)) {
-                return $redirect;
-            }
-
+            // The Barič CTA links to pages with ?baric=1; templates (app/login) swap in the
+            // Barič copy on that flag rather than needing a page of their own.
+            $this->setGlobalVariable('isBaricRequest', !empty($request->getQueryParams()['baric']));
             $this->setSEO($page);
             $this->setGlobalVariable(
                 'canonical',
@@ -80,12 +85,29 @@ class PageAction extends BaseAction
         ]);
     }
 
-    function resolveRedirectsBasedOnSession($slug): ?\GuzzleHttp\Psr7\Response
+    function resolveRedirectsBasedOnSession($slug, array $query = []): ?\GuzzleHttp\Psr7\Response
     {
+        // The Barič CTA links to the login page with ?baric=1. A donor who is already logged
+        // in has nothing to log into - the application card is on the profile page - so send
+        // them there instead of through the generic post-login redirect below. Both locales'
+        // slugs, since this one is reached from a hardcoded link rather than the nav.
+        if ($this->session->isDonor()
+            && !empty($query['baric'])
+            && in_array($slug, ['logovanje', 'login'], true)) {
+            return $this->redirect($this->locale->localizeUrl('/korisnicki-podaci'));
+        }
         // @TODO add english slugs, check what else is required
         if ($this->session->isLoggedIn()
             && in_array($slug, ['registracija-donatora', 'logovanje', 'potvrdi-email'], true)) {
             return $this->redirect($this->locale->localizeUrl('/instrukcije-za-uplatu'));
+        }
+        // The mirror image: donating needs a donor account, and the donate page renders an
+        // empty form without one (see Blocks\BlockViewFilters\Donate), so send a visitor who
+        // is not a donor to registration first. This is what makes it safe for any link to
+        // point at /doniraj unconditionally. Both locales' slugs, since the slug arrives
+        // untranslated.
+        if (!$this->session->isLoggedIn() && in_array($slug, ['doniraj', 'donate'], true)) {
+            return $this->redirect($this->locale->localizeUrl('/registracija-donatora'));
         }
         return null;
     }

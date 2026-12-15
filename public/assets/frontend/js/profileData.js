@@ -53,6 +53,59 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
 
+    // --- Barič support application -------------------------------------------------
+    // The card lives outside the profile form and posts its own endpoint, so applying does
+    // not also save whatever is currently typed in the name fields. The page is reloaded on
+    // success so the card's next state is rendered server-side, from one source of truth.
+    const baricCard = document.getElementById('baricApply');
+    if (baricCard) {
+        const baricDialog = document.getElementById('baricApplyDialog');
+        const openButton = document.getElementById('baricApplyOpen');
+
+        if (openButton && baricDialog) {
+            openButton.addEventListener('click', () => {
+                baricDialog.showModal();
+                document.body.classList.add('freeze');
+            });
+            baricDialog.querySelector('.baricApplyCancel')?.addEventListener('click', () => baricDialog.close());
+            baricDialog.addEventListener('click', (e) => {
+                if (e.target === baricDialog) {
+                    baricDialog.close();
+                }
+            });
+            // Covers Escape, which closes a dialog without going through the button.
+            baricDialog.addEventListener('close', () => document.body.classList.remove('freeze'));
+        }
+
+        document.querySelectorAll('.baricApplyConfirm, .baricApplyWithdraw').forEach((button) => {
+            button.addEventListener('click', async () => {
+                button.disabled = true;
+                const body = new FormData();
+                body.append('affectedByBarich', button.dataset.value);
+                // The form's token is the one the session currently holds.
+                const csrf = form.querySelector('input[name^="_csrf"]');
+                if (csrf) {
+                    body.append(csrf.name, csrf.value);
+                }
+
+                try {
+                    const res = await fetch('/donor/baricApplication', { method: 'POST', body });
+                    const resData = await res.json();
+                    if (resData?.data?.token) {
+                        replaceCsrf(form, resData.data.token);
+                    }
+                    if (resData.success) {
+                        window.location.reload();
+                        return;
+                    }
+                } catch (e) {
+                    // fall through to re-enabling the button
+                }
+                button.disabled = false;
+            });
+        });
+    }
+
     function getMessageElement(message, type) {
         const messageElement = document.createElement('span');
         messageElement.textContent = message;

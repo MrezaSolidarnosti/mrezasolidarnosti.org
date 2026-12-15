@@ -105,6 +105,34 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
+    // Barič support notice: the strip's "Šta to znači?" opens the explainer dialog. Only on
+    // the homepage, hence the guard — this file runs on every page.
+    const baricNoticeInfo = document.querySelector('.baricNoticeInfo');
+    const baricNoticeDialog = document.getElementById('baricNoticeDialog');
+    if(baricNoticeInfo && baricNoticeDialog) {
+        baricNoticeInfo.addEventListener('click', () => {
+            baricNoticeDialog.showModal();
+            document.body.classList.add('freeze');
+        });
+
+        baricNoticeDialog.querySelector('.baricNoticeDialogClose')?.addEventListener('click', () => {
+            baricNoticeDialog.close();
+        });
+
+        // Clicking the backdrop: the dialog element itself is the click target only when the
+        // press landed outside its content box.
+        baricNoticeDialog.addEventListener('click', (e) => {
+            if(e.target === baricNoticeDialog) {
+                baricNoticeDialog.close();
+            }
+        });
+
+        // Covers Escape too, which closes a dialog without going through the button.
+        baricNoticeDialog.addEventListener('close', () => {
+            document.body.classList.remove('freeze');
+        });
+    }
+
     function getMessageElement(message, type) {
         const messageElement = document.createElement('span');
         messageElement.textContent = message;

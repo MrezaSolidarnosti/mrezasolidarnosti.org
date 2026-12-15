@@ -1,39 +1,39 @@
 <?php if(isset($block)): ?>
-    <div class="textHero noGap lowGapForm">
-        <h1><?=htmlentities($block['title'] ?? '')?></h1>
-        <p><?=nl2br(htmlentities($block['description'] ?? ''))?></p>
-    </div>
-    <div class="actionWrapper withSpacing mediumGapAction gray" id="loginAction">
-        <div class="actionStep">
-            <h3><?=htmlentities($block['subtitle'] ?? '')?></h3>
-            <form class="loginActionContainer" action="/donor/login" method="post">
-                <div class="messagesContainer">
-
-                </div>
-                <label>Email<span>*</span></label>
-                <div class="loginInputContainer">
-                    <div class="loginMailSvg">
-                        <svg width="18" height="12" viewBox="0 0 18 12" fill="none" xmlns="http://www.w3.org/2000/svg">
-                            <path d="M17.5 10.5001C17.5 10.7653 17.3945 11.0197 17.207 11.2072C17.0195 11.3946 16.7652 11.5001 16.5 11.5001H1.5C1.23482 11.5001 0.980497 11.3946 0.792969 11.2072C0.60547 11.0197 0.500042 10.7653 0.5 10.5001V2.37512L7.18457 9.03918L7.1875 9.04114C7.6706 9.51586 8.31982 9.78246 8.99707 9.7843V9.78528L8.99805 9.7843L8.99902 9.78528V9.7843C9.33491 9.78575 9.66798 9.72095 9.97852 9.5929C10.2894 9.46465 10.5712 9.27544 10.8086 9.03723L17.5 2.3468V10.5001Z" fill="#262185" stroke="#262185"/>
-                            <path d="M8.33196 7.91999C8.50973 8.09271 8.74784 8.18934 8.9957 8.18934C9.24357 8.18934 9.48168 8.09271 9.65945 7.91999L16.9269 0.652499C16.9759 0.603306 17.0102 0.541509 17.026 0.473981C17.0419 0.406453 17.0388 0.335842 17.0169 0.27C16.9344 8.94068e-08 16.7019 0 16.4994 0H1.49947C1.28947 0 1.06447 8.94068e-08 0.98197 0.27C0.960124 0.335842 0.95697 0.406453 0.972859 0.473981C0.988748 0.541509 1.02306 0.603306 1.07197 0.652499L8.33196 7.91999Z" fill="#262185"/>
-                        </svg>
+    <?php
+    // Arriving from the Barič CTA (?baric=1, see PageAction): same form, different framing -
+    // the visitor came to confirm an application, not to browse their profile. The Barič
+    // variant puts the whole thing in one card instead of a page hero plus a form panel.
+    $baricLogin = !empty($isBaricRequest);
+    ?>
+    <?php if($baricLogin): ?>
+        <div class="baricLoginWrapper">
+            <div class="baricLoginCard">
+                <span class="baricLoginBadge">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                        <path d="M12 20s-7-4.35-7-9a4 4 0 0 1 7-2.65A4 4 0 0 1 19 11c0 4.65-7 9-7 9z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+                    </svg>
+                    <?=$this->t('Barič · potvrda')?>
+                </span>
+                <h1><?=$this->t('Uloguj se da potvrdiš')?></h1>
+                <p><?=$this->t('Posle prijave vodimo te pravo na potvrdu — ne moraš ništa da tražiš po profilu.')?></p>
+                <div id="loginAction">
+                    <div class="actionStep">
+                        <?=$this->insert('partialsGlobal::loginForm', ['block' => $block])?>
                     </div>
-                    <input name="email" aria-label="email" type="email" placeholder="email@example.com">
-<!--                    <div class="loginTooltip">-->
-<!--                        <svg width="21" height="21" viewBox="0 0 21 21" fill="none" xmlns="http://www.w3.org/2000/svg">-->
-<!--                            <path d="M10.1611 0.5C11.501 0.500048 12.7521 0.753361 13.9189 1.25781C15.0956 1.76662 16.1153 2.45531 16.9824 3.32227C17.8495 4.18905 18.5381 5.2097 19.0469 6.38867C19.5516 7.55787 19.8046 8.80954 19.8047 10.1484C19.8047 11.4872 19.5515 12.7367 19.0469 13.9014C18.5379 15.0767 17.8488 16.0991 16.9805 16.9717C16.113 17.8434 15.0922 18.5346 13.9141 19.0449C12.7457 19.5508 11.4951 19.8047 10.1572 19.8047C8.81881 19.8047 7.56945 19.5519 6.4043 19.0488C5.22996 18.5418 4.20616 17.8507 3.33008 16.9746C2.45412 16.0986 1.76285 15.0743 1.25586 13.8994C0.752939 12.7337 0.5 11.4834 0.5 10.1436C0.500024 8.80382 0.752798 7.55319 1.25586 6.38672C1.69943 5.35835 2.28378 4.44942 3.00879 3.65723L3.32812 3.3252C4.20369 2.4566 5.22786 1.76789 6.4043 1.25879C7.5703 0.754058 8.82105 0.5 10.1611 0.5ZM10.1465 1.20898C7.67929 1.20899 5.56113 2.07977 3.82031 3.81055C2.07805 5.54282 1.20319 7.6687 1.20312 10.1582C1.20312 12.6262 2.07857 14.7448 3.81836 16.4854C5.559 18.2263 7.68339 19.1016 10.1621 19.1016C12.6361 19.1015 14.7554 18.2271 16.4902 16.4863C18.2247 14.7455 19.0957 12.6207 19.0957 10.1426C19.0956 7.66968 18.2256 5.55131 16.4941 3.81641C14.7616 2.08054 12.6356 1.20898 10.1465 1.20898ZM10.2334 14.4844C10.3789 14.4844 10.4891 14.5298 10.5908 14.6299C10.6902 14.7277 10.7354 14.8344 10.7354 14.9785C10.7353 15.1228 10.6904 15.2322 10.5889 15.334C10.4864 15.4367 10.3783 15.4805 10.2383 15.4805C10.1297 15.4805 10.0419 15.4552 9.96289 15.4004L9.88574 15.335C9.78449 15.2333 9.74023 15.1247 9.74023 14.9824C9.74025 14.8325 9.78594 14.7246 9.88281 14.6279C9.98095 14.5299 10.0882 14.4844 10.2334 14.4844ZM10.3027 4.81836C11.0314 4.81847 11.6474 5.05732 12.1748 5.54004C12.6916 6.01313 12.9432 6.58547 12.9434 7.29004C12.9434 7.7225 12.8353 8.12486 12.6162 8.50391C12.3852 8.90359 12.091 9.24928 11.7314 9.54297C11.42 9.78966 11.1471 10.0674 10.9141 10.376C10.6658 10.7048 10.5059 11.0748 10.4355 11.4795C10.4061 11.6035 10.3535 11.6934 10.2822 11.7646V11.7656C10.2411 11.8066 10.1945 11.8301 10.1064 11.8301C10.0133 11.8301 9.94927 11.806 9.89355 11.7627H9.89453C9.87671 11.7488 9.87195 11.741 9.87109 11.7393C9.87045 11.7379 9.86523 11.7258 9.86523 11.6943C9.86531 11.3145 9.97428 10.9787 10.1973 10.6719C10.4577 10.3136 10.7635 9.98651 11.1162 9.69141L11.1201 9.68848C11.4601 9.39849 11.7666 9.08227 12.0381 8.74121C12.3627 8.33293 12.5224 7.85288 12.5225 7.32324C12.5225 6.71121 12.2673 6.19418 11.7891 5.80664C11.3327 5.43708 10.7986 5.25098 10.207 5.25098C9.77796 5.25098 9.37002 5.34764 8.99023 5.54102C8.61327 5.73286 8.29762 6.00305 8.04785 6.3457C7.96889 6.45074 7.88536 6.50234 7.78906 6.52539H7.78809C7.72362 6.54068 7.65971 6.53533 7.56836 6.47656C7.53173 6.44515 7.51922 6.41743 7.5166 6.36621C7.51232 6.27907 7.53153 6.19863 7.58984 6.1123C7.90065 5.69263 8.29163 5.37572 8.76758 5.15625C9.2575 4.93035 9.76803 4.81836 10.3027 4.81836Z" fill="#262185" stroke="#262185"/>-->
-<!--                        </svg>-->
-<!--                    </div>-->
                 </div>
-                <?php if(!empty($block['buttonText'])): ?>
-                    <button type="submit" title="<?=htmlentities($block['buttonText'])?>" class="buttonPrimary centered">
-                        <?=$block['buttonSvg'] ?? ''?>
-                        <?=htmlentities($block['buttonText'])?>
-                    </button>
-                <?php endif; ?>
-                <?=$block['footerText'] ?? ''?>
-            </form>
+            </div>
         </div>
-    </div>
+    <?php else: ?>
+        <div class="textHero noGap lowGapForm">
+            <h1><?=htmlentities($block['title'] ?? '')?></h1>
+            <p><?=nl2br(htmlentities($block['description'] ?? ''))?></p>
+        </div>
+        <div class="actionWrapper withSpacing mediumGapAction gray" id="loginAction">
+            <div class="actionStep">
+                <h3><?=htmlentities($block['subtitle'] ?? '')?></h3>
+                <?=$this->insert('partialsGlobal::loginForm', ['block' => $block])?>
+            </div>
+        </div>
+    <?php endif; ?>
     <script type="module" src="<?=FRONT_ASSET_URL?>/js/login.js?v=0.0.3"></script>
 <?php endif; ?>

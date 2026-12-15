@@ -2950,6 +2950,561 @@ strong {
   pointer-events: none;
 }
 
+/*
+ * Barič support notice — the strip above the homepage content and the dialog behind
+ * "Šta to znači?". Both are hardcoded in themes/frontend/index/index.php; delete this file
+ * and its @use when the call for applications closes.
+ */
+.baricNotice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2rem;
+  padding: 1.25rem 4.25rem;
+  background: var(--colorBeige);
+}
+@media (max-width: 1080px) {
+  .baricNotice {
+    padding: 1.25rem 1.25rem;
+  }
+}
+@media (max-width: 768px) {
+  .baricNotice {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1rem;
+  }
+}
+.baricNotice h2 {
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.4;
+  color: var(--colorDarkBlue);
+}
+.baricNotice .buttonPrimary {
+  border: none;
+  cursor: pointer;
+  transition: 0.3s ease;
+  height: max-content;
+  letter-spacing: 0;
+  font-family: "Inter", sans-serif;
+  font-optical-sizing: auto;
+  display: block;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.4;
+  padding: 12px 16px;
+  border-radius: 6px;
+  background-color: var(--colorDarkBlue);
+  border: 1px solid var(--colorDarkBlue);
+  color: white;
+  width: max-content;
+  max-width: 100%;
+}
+.baricNotice .buttonPrimary:not(:disabled):hover {
+  background-color: var(--colorOrange);
+  border: 1px solid var(--colorOrange);
+}
+.baricNotice .buttonPrimary.disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.baricNotice .buttonPrimary:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.baricNotice .buttonPrimary.centered {
+  margin-left: auto;
+  margin-right: auto;
+}
+.baricNotice p {
+  font-size: 1rem;
+  font-weight: 400;
+  line-height: 1.4;
+  color: var(--colorDarkBlue);
+  margin-top: 0.25rem;
+}
+
+.baricNoticeActions {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  flex-shrink: 0;
+  flex-wrap: wrap;
+}
+@media (max-width: 480px) {
+  .baricNoticeActions {
+    gap: 1rem;
+  }
+}
+.baricNoticeActions .baricNoticeInfo {
+  font-size: 1rem;
+  font-weight: 400;
+  line-height: 1.4;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--colorDarkBlue);
+  text-decoration: underline;
+  cursor: pointer;
+  transition: 0.3s ease color;
+}
+.baricNoticeActions .baricNoticeInfo:hover {
+  color: var(--colorOrange);
+}
+
+.baricNoticeDialog {
+  width: 560px;
+  max-width: calc(100% - 2.5rem);
+  margin: auto;
+  padding: 2.5rem;
+  border: none;
+  border-radius: 20px;
+  background: white;
+  color: var(--colorDarkBlue);
+}
+@media (max-width: 600px) {
+  .baricNoticeDialog {
+    padding: 1.5rem;
+  }
+}
+.baricNoticeDialog::backdrop {
+  background: rgba(0, 0, 0, 0.5);
+}
+.baricNoticeDialog h2 {
+  font-size: 1.5rem;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--colorDarkBlue);
+}
+.baricNoticeDialog > p {
+  font-size: 1rem;
+  font-weight: 400;
+  line-height: 1.4;
+  color: var(--colorDarkBlue);
+  margin-top: 1rem;
+}
+.baricNoticeDialog h3 {
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--colorDarkBlue);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-top: 2rem;
+}
+
+.baricNoticeChecks {
+  margin-top: 0.75rem;
+  list-style: none;
+  padding-left: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+.baricNoticeChecks li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  font-size: 1rem;
+  font-weight: 400;
+  line-height: 1.4;
+  color: var(--colorDarkBlue);
+  line-height: 1.5;
+}
+.baricNoticeChecks svg {
+  flex-shrink: 0;
+  margin-top: 0.25rem;
+  color: var(--colorGrassGreen);
+}
+
+.baricNoticeSteps {
+  margin-top: 0.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  counter-reset: baricStep;
+  list-style: none;
+  padding-left: 0;
+}
+.baricNoticeSteps li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  font-size: 1rem;
+  font-weight: 400;
+  line-height: 1.4;
+  color: var(--colorDarkBlue);
+  line-height: 1.5;
+  counter-increment: baricStep;
+}
+.baricNoticeSteps li:before {
+  content: counter(baricStep);
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  margin-top: 0.1rem;
+  border-radius: 50%;
+  background: var(--colorDarkBlue);
+  color: white;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.baricNoticeDialogActions {
+  display: flex;
+  gap: 1rem;
+  margin-top: 2rem;
+}
+.baricNoticeDialogActions .buttonPrimary {
+  border: none;
+  cursor: pointer;
+  transition: 0.3s ease;
+  height: max-content;
+  letter-spacing: 0;
+  font-family: "Inter", sans-serif;
+  font-optical-sizing: auto;
+  display: block;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.4;
+  padding: 12px 16px;
+  border-radius: 6px;
+  background-color: var(--colorDarkBlue);
+  border: 1px solid var(--colorDarkBlue);
+  color: white;
+  width: max-content;
+  max-width: 100%;
+}
+.baricNoticeDialogActions .buttonPrimary:not(:disabled):hover {
+  background-color: var(--colorOrange);
+  border: 1px solid var(--colorOrange);
+}
+.baricNoticeDialogActions .buttonPrimary.disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.baricNoticeDialogActions .buttonPrimary:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.baricNoticeDialogActions .buttonPrimary.centered {
+  margin-left: auto;
+  margin-right: auto;
+}
+.baricNoticeDialogActions .buttonSecondary {
+  border: none;
+  cursor: pointer;
+  transition: 0.3s ease;
+  height: max-content;
+  letter-spacing: 0;
+  font-family: "Inter", sans-serif;
+  font-optical-sizing: auto;
+  display: block;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.4;
+  padding: 12px 16px;
+  border-radius: 6px;
+  background-color: white;
+  color: var(--colorDarkBlue);
+  border: 1px solid var(--colorDarkBlue);
+  width: max-content;
+  max-width: 100%;
+}
+.baricNoticeDialogActions .buttonSecondary:not(:disabled):hover {
+  border: 1px solid var(--colorOrange);
+  color: var(--colorOrange);
+}
+.baricNoticeDialogActions .buttonSecondary.disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.baricNoticeDialogActions .buttonSecondary:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.baricNoticeDialogActions .buttonSecondary.centered {
+  margin-left: auto;
+  margin-right: auto;
+}
+.baricNoticeDialogActions a, .baricNoticeDialogActions button {
+  flex: 1;
+  text-align: center;
+}
+@media (max-width: 480px) {
+  .baricNoticeDialogActions {
+    flex-direction: column;
+  }
+  .baricNoticeDialogActions .buttonPrimary,
+  .baricNoticeDialogActions .buttonSecondary {
+    width: 100%;
+  }
+}
+
+/* ---- Barič appeal card ------------------------------------------------- */
+.baricHero {
+  max-width: 1312px;
+  margin: 1.5rem auto;
+  padding: 2.5rem;
+  border-radius: 24px;
+  background: var(--colorDarkBlue);
+  color: white;
+}
+@media (max-width: 1448px) {
+  .baricHero {
+    margin: 1.5rem 4.25rem;
+  }
+}
+@media (max-width: 1080px) {
+  .baricHero {
+    margin: 1.5rem 1.25rem;
+  }
+}
+@media (max-width: 600px) {
+  .baricHero {
+    padding: 1.5rem;
+    border-radius: 16px;
+  }
+}
+.baricHero > h2 {
+  font-size: 3rem;
+  font-weight: 700;
+  line-height: 1.2;
+  color: white;
+  margin-top: 1rem;
+}
+@media (max-width: 768px) {
+  .baricHero > h2 {
+    font-size: 2rem;
+    font-weight: 700;
+    line-height: 1.2;
+    color: white;
+  }
+}
+
+.baricHeroBadge {
+  display: inline-block;
+  padding: 0.4rem 0.75rem;
+  border-radius: 999px;
+  background: var(--colorGreen);
+  color: var(--colorDarkBlue);
+  font-size: 0.75rem;
+  font-weight: 400;
+  line-height: 1.4;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.baricHeroIntro {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2rem;
+  margin-top: 1rem;
+}
+@media (max-width: 900px) {
+  .baricHeroIntro {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1.5rem;
+  }
+}
+.baricHeroIntro p {
+  font-size: 1rem;
+  font-weight: 400;
+  line-height: 1.4;
+  line-height: 1.6;
+  max-width: 620px;
+}
+
+.baricHeroDonate {
+  border: none;
+  cursor: pointer;
+  transition: 0.3s ease;
+  height: max-content;
+  letter-spacing: 0;
+  font-family: "Inter", sans-serif;
+  font-optical-sizing: auto;
+  display: block;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.4;
+  padding: 12px 16px;
+  border-radius: 6px;
+  flex-shrink: 0;
+  background: var(--colorGreen);
+  color: var(--colorDarkBlue);
+  border: 1px solid var(--colorGreen);
+}
+.baricHeroDonate:hover {
+  background: var(--colorOrange);
+  border: 1px solid var(--colorOrange);
+  color: white;
+}
+
+.baricHeroLabel {
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--colorGreen);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-top: 2rem;
+}
+
+.baricHeroGroups,
+.baricHeroNotes {
+  display: grid;
+  gap: 1rem;
+  margin-top: 0.75rem;
+  list-style: none;
+  padding-left: 0;
+}
+.baricHeroGroups h4,
+.baricHeroNotes h4 {
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.4;
+}
+.baricHeroGroups p,
+.baricHeroNotes p {
+  font-size: 0.75rem;
+  font-weight: 400;
+  line-height: 1.4;
+  line-height: 1.6;
+  margin-top: 0.5rem;
+}
+
+.baricHeroGroups {
+  grid-template-columns: repeat(3, 1fr);
+}
+@media (max-width: 900px) {
+  .baricHeroGroups {
+    grid-template-columns: 1fr;
+  }
+}
+.baricHeroGroups li {
+  padding: 1.25rem;
+  border-radius: 16px;
+  background: white;
+  color: var(--colorDarkBlue);
+}
+.baricHeroGroups h4 {
+  margin-top: 1rem;
+}
+
+.baricHeroIcon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: var(--colorGreen);
+  color: var(--colorDarkBlue);
+}
+
+.baricHeroNotes {
+  grid-template-columns: repeat(2, 1fr);
+  margin-top: 1rem;
+}
+@media (max-width: 768px) {
+  .baricHeroNotes {
+    grid-template-columns: 1fr;
+  }
+}
+.baricHeroNotes li {
+  padding: 1.25rem;
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+}
+
+.baricHeroLetter {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 1.75rem;
+  color: var(--colorGreen);
+  text-decoration: underline;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.4;
+  transition: 0.3s ease color;
+}
+.baricHeroLetter:hover {
+  color: white;
+}
+
+/* Badge above the login form when the visitor arrives from the Barič CTA (?baric=1). */
+.baricLoginWrapper {
+  padding: 4rem 1.25rem;
+  background: var(--colorBackgroundGray);
+}
+@media (max-width: 768px) {
+  .baricLoginWrapper {
+    padding: 2rem 1.25rem;
+  }
+}
+
+/* One card for the whole Barič login: badge, copy and form, left aligned. */
+.baricLoginCard {
+  max-width: 520px;
+  margin: 0 auto;
+  padding: 2.5rem;
+  border-radius: 16px;
+  background: white;
+}
+@media (max-width: 600px) {
+  .baricLoginCard {
+    padding: 1.5rem;
+  }
+}
+.baricLoginCard h1 {
+  font-size: 1.5rem;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--colorDarkBlue);
+  text-align: left;
+  margin-top: 1rem;
+}
+.baricLoginCard > p {
+  font-size: 1rem;
+  font-weight: 400;
+  line-height: 1.4;
+  line-height: 1.6;
+  color: var(--colorDarkBlue);
+  text-align: left;
+  margin-top: 0.75rem;
+}
+.baricLoginCard #loginAction {
+  margin-top: 2rem;
+}
+.baricLoginCard .buttonPrimary {
+  width: 100%;
+  justify-content: center;
+}
+
+.baricLoginBadge {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  width: max-content;
+  max-width: 100%;
+  padding: 0.4rem 0.75rem;
+  border-radius: 999px;
+  background: var(--colorBeige);
+  color: var(--colorDarkBlue);
+  font-size: 0.75rem;
+  font-weight: 400;
+  line-height: 1.4;
+  font-weight: 600;
+}
+
 #howItWorksWrapper {
   background: var(--colorBackgroundGray);
 }
@@ -5035,6 +5590,11 @@ main:has(#donationForm.active) {
   display: grid;
   grid-template-columns: 1.1fr 0.9fr;
   gap: 1rem;
+  /*
+   * Barič support application card. The grid auto-places children, so without these two
+   * rules the card would land in the left column under the form instead of under the
+   * stats it belongs with. Both are dropped once the grid collapses to one column.
+   */
 }
 @media (max-width: 1240px) {
   #profileData #profileDataInfo {
@@ -5164,6 +5724,116 @@ main:has(#donationForm.active) {
 #profileData #profileDataInfo #profileDataStats a svg {
   flex-shrink: 0;
 }
+@media (min-width: 1141px) {
+  #profileData #profileDataInfo #profileDataForm {
+    grid-row: span 2;
+  }
+}
+#profileData #profileDataInfo #baricApply {
+  background: var(--colorBeige);
+  border-radius: 12px;
+}
+@media (min-width: 1141px) {
+  #profileData #profileDataInfo #baricApply {
+    grid-column: 2;
+  }
+}
+@media (max-width: 1140px) {
+  #profileData #profileDataInfo #baricApply {
+    order: -1;
+  }
+}
+#profileData #profileDataInfo #baricApply h2 {
+  font-size: 1.5rem;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--colorDarkBlue);
+  margin-top: 1rem;
+}
+#profileData #profileDataInfo #baricApply p {
+  font-size: 1rem;
+  font-weight: 400;
+  line-height: 1.4;
+  line-height: 1.6;
+  color: var(--colorDarkBlue);
+  margin-top: 1rem;
+}
+#profileData #profileDataInfo #baricApply .buttonPrimary {
+  width: 100%;
+  text-align: center;
+  margin-top: 1.5rem;
+}
+#profileData #profileDataInfo #baricApply .baricApplyLabel {
+  font-size: 0.75rem;
+  font-weight: 400;
+  line-height: 1.4;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--colorDarkBlue);
+}
+#profileData #profileDataInfo #baricApply .baricApplyWithdraw {
+  margin-top: 1rem;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--colorDarkBlue);
+  text-decoration: underline;
+  cursor: pointer;
+  font-size: 1rem;
+  font-weight: 400;
+  line-height: 1.4;
+  transition: 0.3s ease color;
+}
+#profileData #profileDataInfo #baricApply .baricApplyWithdraw:hover {
+  color: var(--colorOrange);
+}
+#profileData #profileDataInfo #baricApply .baricApplyWithdraw:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+#profileData #profileDataInfo #baricApply > a {
+  display: inline-block;
+  margin-top: 1.5rem;
+  color: var(--colorDarkBlue);
+  text-decoration: underline;
+  font-size: 1rem;
+  font-weight: 400;
+  line-height: 1.4;
+}
+#profileData #profileDataInfo #baricApply > a:hover {
+  color: var(--colorOrange);
+}
+#profileData #profileDataInfo .baricApplyStatus {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.3rem 0.7rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 400;
+  line-height: 1.4;
+  font-weight: 600;
+}
+#profileData #profileDataInfo .baricApplyStatus:before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+}
+#profileData #profileDataInfo .baricApplyStatus.blocked {
+  background: #FBE2E5;
+  color: #B3261E;
+}
+#profileData #profileDataInfo .baricApplyStatus.pending {
+  background: #FBEFC4;
+  color: #8A6400;
+}
+#profileData #profileDataInfo .baricApplyStatus.active {
+  background: #D9F0DF;
+  color: #1E7A3C;
+}
 #profileData #profileDataInfo #profileDataLinks {
   grid-column: 1/-1;
 }
@@ -5185,6 +5855,126 @@ main:has(#donationForm.active) {
 }
 @media (max-width: 370px) {
   #profileData #profileDataInfo #profileDataLinks > a {
+    width: 100%;
+  }
+}
+
+/* The confirm dialog is a top-layer element, so it sits outside #profileData's cascade. */
+.baricApplyDialog {
+  width: 430px;
+  max-width: calc(100% - 2.5rem);
+  margin: auto;
+  padding: 2rem;
+  border: none;
+  border-radius: 16px;
+  background: white;
+  color: var(--colorDarkBlue);
+}
+.baricApplyDialog::backdrop {
+  background: rgba(0, 0, 0, 0.5);
+}
+.baricApplyDialog h2 {
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.4;
+  color: var(--colorDarkBlue);
+}
+.baricApplyDialog p {
+  font-size: 0.75rem;
+  font-weight: 400;
+  line-height: 1.4;
+  line-height: 1.6;
+  margin-top: 1rem;
+}
+
+.baricApplyDialogActions {
+  display: flex;
+  gap: 1rem;
+  margin-top: 1.75rem;
+}
+.baricApplyDialogActions .buttonPrimary {
+  border: none;
+  cursor: pointer;
+  transition: 0.3s ease;
+  height: max-content;
+  letter-spacing: 0;
+  font-family: "Inter", sans-serif;
+  font-optical-sizing: auto;
+  display: block;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.4;
+  padding: 12px 16px;
+  border-radius: 6px;
+  background-color: var(--colorDarkBlue);
+  border: 1px solid var(--colorDarkBlue);
+  color: white;
+  width: max-content;
+  max-width: 100%;
+}
+.baricApplyDialogActions .buttonPrimary:not(:disabled):hover {
+  background-color: var(--colorOrange);
+  border: 1px solid var(--colorOrange);
+}
+.baricApplyDialogActions .buttonPrimary.disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.baricApplyDialogActions .buttonPrimary:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.baricApplyDialogActions .buttonPrimary.centered {
+  margin-left: auto;
+  margin-right: auto;
+}
+.baricApplyDialogActions .buttonSecondary {
+  border: none;
+  cursor: pointer;
+  transition: 0.3s ease;
+  height: max-content;
+  letter-spacing: 0;
+  font-family: "Inter", sans-serif;
+  font-optical-sizing: auto;
+  display: block;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.4;
+  padding: 12px 16px;
+  border-radius: 6px;
+  background-color: white;
+  color: var(--colorDarkBlue);
+  border: 1px solid var(--colorDarkBlue);
+  width: max-content;
+  max-width: 100%;
+}
+.baricApplyDialogActions .buttonSecondary:not(:disabled):hover {
+  border: 1px solid var(--colorOrange);
+  color: var(--colorOrange);
+}
+.baricApplyDialogActions .buttonSecondary.disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.baricApplyDialogActions .buttonSecondary:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.baricApplyDialogActions .buttonSecondary.centered {
+  margin-left: auto;
+  margin-right: auto;
+}
+.baricApplyDialogActions .buttonPrimary,
+.baricApplyDialogActions .buttonSecondary {
+  flex: 1;
+  text-align: center;
+}
+@media (max-width: 480px) {
+  .baricApplyDialogActions {
+    flex-direction: column;
+  }
+  .baricApplyDialogActions .buttonPrimary,
+  .baricApplyDialogActions .buttonSecondary {
     width: 100%;
   }
 }
@@ -5971,6 +6761,104 @@ main ul {
 }
 main ol {
   list-style: decimal;
+}
+
+/*
+ * The Barič appeal letter (/pismo-mreze-solidarnosti). Hardcoded page — delete with the
+ * homepage banner, its action and template.
+ */
+.baricLetter {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 3rem 1.25rem 5rem 1.25rem;
+}
+.baricLetter > h1 {
+  font-size: 3rem;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--colorDarkBlue);
+  margin-top: 0.75rem;
+}
+@media (max-width: 768px) {
+  .baricLetter > h1 {
+    font-size: 2rem;
+    font-weight: 700;
+    line-height: 1.2;
+    color: var(--colorDarkBlue);
+  }
+}
+
+.baricLetterBack {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 1.5rem;
+  color: var(--colorDarkBlue);
+  font-size: 1rem;
+  font-weight: 400;
+  line-height: 1.4;
+  transition: 0.3s ease color;
+}
+.baricLetterBack:hover {
+  color: var(--colorOrange);
+}
+
+.baricLetterBadge {
+  display: inline-block;
+  padding: 0.4rem 0.75rem;
+  border-radius: 999px;
+  background: var(--colorGreen);
+  color: var(--colorDarkBlue);
+  font-size: 0.75rem;
+  font-weight: 400;
+  line-height: 1.4;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.baricLetterBody {
+  margin-top: 2.5rem;
+  padding: 2.5rem;
+  border-radius: 20px;
+  background: white;
+  color: var(--colorDarkBlue);
+}
+@media (max-width: 600px) {
+  .baricLetterBody {
+    padding: 1.5rem;
+  }
+}
+.baricLetterBody h2 {
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.4;
+  color: var(--colorDarkBlue);
+}
+.baricLetterBody p {
+  font-size: 1rem;
+  font-weight: 400;
+  line-height: 1.4;
+  line-height: 1.8;
+  margin-top: 1.25rem;
+}
+
+.baricLetterThanks {
+  font-weight: 700;
+}
+
+.baricLetterSignature {
+  font-weight: 700;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--colorDarkBlue);
+  margin-top: 2rem !important;
+}
+
+.baricLetterMark {
+  display: block;
+  margin-top: 1rem;
 }
 
 /* ============================== Gallery ================================== */

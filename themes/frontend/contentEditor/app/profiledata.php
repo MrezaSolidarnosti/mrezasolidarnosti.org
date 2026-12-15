@@ -20,13 +20,6 @@
                         <label for="email">Email</label>
                         <input type="email" id="email" name="email" disabled value="<?=$block['donor']->email?>">
                     </div>
-                    <?php if (!empty($block['canMarkAffectedByBarich'])): ?>
-                    <div class="checkboxContainer">
-                        <input type="hidden" name="affectedByBarich" value="0">
-                        <input type="checkbox" id="affectedByBarich" name="affectedByBarich" value="1"<?=$block['donor']->affectedByBarich ? ' checked' : ''?>>
-                        <label for="affectedByBarich"><?=$this->t('Pogođen/a sam eksplozijom u Bariču')?></label>
-                    </div>
-                    <?php endif; ?>
                     <p></p>
                     <button id="formSubmit" type="submit" class="buttonPrimary centered"><?=$this->t('Sačuvaj')?></button>
                 </form>
@@ -42,6 +35,62 @@
                     <div class="amount big"><?=$block['totalTransactions']?></div>
                 </div>
             </div>
+
+            <?php
+            /*
+             * Barič support application. Four states, driven by the values the view filter
+             * supplies: canMarkAffectedByBarich (the donor has a realised donation), the
+             * donor's own answer, and baricApproved.
+             *
+             * baricApproved is always false today: approval is recorded on the beneficiary
+             * side (RegisteredPeriods::$isBaric), and a Beneficiary carries no link back to
+             * a Donor, so nothing can tell this page the application was accepted. The
+             * state is rendered here so it needs only that one value to light up.
+             */
+            $baricApplied = !empty($block['donor']->affectedByBarich);
+            $baricApproved = !empty($block['baricApproved']);
+            ?>
+            <?php if (empty($block['canMarkAffectedByBarich'])): ?>
+                <div id="baricApply">
+                    <span class="baricApplyStatus blocked"><?=$this->t('Prijava nije moguća')?></span>
+                    <h2><?=$this->t('Još nemaš nijednu donaciju')?></h2>
+                    <p><?=$this->t('Podrška za Barič trenutno je namenjena donatorima koji su do sada donirali kroz Mrežu, pa prijava preko tvog profila nije moguća. Ako misliš da je u pitanju greška, piši nam.')?></p>
+                    <p><?=$this->t('Pomoć ipak postoji. Možeš da se obratiš <strong>Crvenom krstu</strong>, a pomoć za pogođene prikuplja i <strong>Vlada Srbije preko namenskog računa</strong>.')?></p>
+                    <a href="<?=$this->localizeUrl('/kontakt')?>" title="<?=$this->t('Kontaktiraj nas')?>"><?=$this->t('Kontaktiraj nas')?></a>
+                </div>
+            <?php elseif ($baricApplied && $baricApproved): ?>
+                <div id="baricApply">
+                    <span class="baricApplyStatus active"><?=$this->t('Aktivno')?></span>
+                    <h2><?=$this->t('Primaš podršku Mreže')?></h2>
+                    <p><?=$this->t('Tvoja prijava je odobrena. Uplate ti stižu od donatora Mreže solidarnosti.')?></p>
+                    <button type="button" class="baricApplyWithdraw" data-value="0"><?=$this->t('Povuci prijavu')?></button>
+                </div>
+            <?php elseif ($baricApplied): ?>
+                <div id="baricApply">
+                    <span class="baricApplyStatus pending"><?=$this->t('Na proveri')?></span>
+                    <h2><?=$this->t('Prijava je poslata')?></h2>
+                    <p><?=$this->t('Proveravamo tvoju prijavu i javićemo ti se. Kada je odobrimo, uplate će ti stizati od donatora Mreže.')?></p>
+                    <button type="button" class="baricApplyWithdraw" data-value="0"><?=$this->t('Povuci prijavu')?></button>
+                </div>
+            <?php else: ?>
+                <div id="baricApply">
+                    <span class="baricApplyLabel"><?=$this->t('PODRŠKA ZA BARIČ')?></span>
+                    <h2><?=$this->t('Da li te je pogodila eksplozija u Bariču?')?></h2>
+                    <p><?=$this->t('Ako si donator Mreže iz Bariča ili okoline i pretrpeo/la si posledice eksplozije, prijavi se. Kada proverimo prijavu, uplate će ti stizati od donatora Mreže.')?></p>
+                    <button type="button" id="baricApplyOpen" class="buttonPrimary" aria-haspopup="dialog" aria-controls="baricApplyDialog"><?=$this->t('Prijavi se za podršku')?></button>
+                </div>
+
+                <dialog id="baricApplyDialog" class="baricApplyDialog" aria-labelledby="baricApplyDialogTitle">
+                    <h2 id="baricApplyDialogTitle"><?=$this->t('Potvrdi prijavu za podršku')?></h2>
+                    <p><?=$this->t('Prijavljuješ se kao donator Mreže iz Bariča ili okoline koji je pretrpeo posledice eksplozije.')?></p>
+                    <p><?=$this->t('Tim Mreže će proveriti tvoju prijavu. Kada je odobri, uplate će ti stizati od donatora Mreže. Prijavu možeš da povučeš kad god želiš.')?></p>
+                    <div class="baricApplyDialogActions">
+                        <button type="button" class="buttonPrimary baricApplyConfirm" data-value="1"><?=$this->t('Potvrdi prijavu')?></button>
+                        <button type="button" class="buttonSecondary baricApplyCancel"><?=$this->t('Odustani')?></button>
+                    </div>
+                </dialog>
+            <?php endif; ?>
+
             <div id="profileDataLinks">
                 <p><?=$this->t('Pregled svih dosadašnjih kao i nove instrukcija možeš videti na stranici')?> <a href="<?=$this->localizeUrl('/instrukcije-za-uplatu')?>" title="<?=$this->t('Instrukcije za uplatu')?>"><?=$this->t('Instrukcije za uplatu')?></a>.</p>
                 <a href="<?=$this->localizeUrl('/instrukcije-za-uplatu')?>" title="<?=$this->t('Instrukcije za uplatu')?>" class="buttonPrimary centered">
@@ -53,5 +102,5 @@
             </div>
         </div>
     </div>
-    <script type="module" src="<?=FRONT_ASSET_URL?>/js/profileData.js?v=0.0.5"></script>
+    <script type="module" src="<?=FRONT_ASSET_URL?>/js/profileData.js?v=0.0.6"></script>
 <?php endif; ?>

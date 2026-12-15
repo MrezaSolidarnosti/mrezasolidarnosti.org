@@ -30,6 +30,7 @@ return [
     [['GET'], '/donor/logout', \Solidarity\Frontend\Action\Donor\Logout::class],
     [['POST'], '/donor/updateProfileData', \Solidarity\Frontend\Action\Donor\UpdateProfileData::class],
     [['POST'], '/donor/updateDonationData', \Solidarity\Frontend\Action\Donor\UpdateDonationData::class],
+    [['POST'], '/donor/baricApplication', \Solidarity\Frontend\Action\Donor\BaricApplication::class],
     [['POST'], '/donor/getInstructions', \Solidarity\Frontend\Action\Donor\GetInstructions::class],
     [['POST'], '/donor/createInstruction', \Solidarity\Frontend\Action\Donor\CreateInstruction::class],
     [['POST'], '/donor/confirmPayment', \Solidarity\Frontend\Action\Donor\ConfirmPayment::class],
@@ -37,6 +38,10 @@ return [
     [['GET'], '/blog/load-more', \Solidarity\Frontend\Action\Blog\LoadMore::class],
     [['GET'], '/blog/{slug}', \Solidarity\Frontend\Action\PostAction::class],
     [['POST'], '/blog/{slug}', \Solidarity\Frontend\Action\EmailList::class],
+
+    // Hardcoded Barič appeal letter. Must stay above the catch-all /{slug}, which would
+    // otherwise try to resolve it as a page and 404.
+    [['GET'], '/pismo-mreze-solidarnosti', \Solidarity\Frontend\Action\BaricLetter::class],
 
     [['GET'], '/{slug}', PageAction::class],
 

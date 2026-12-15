@@ -1,4 +1,5 @@
 @use '../setup/typography';
+@use '../setup/buttons';
 #profileData {
   padding:5rem 10.75rem;
   @media(max-width:1140px) {
@@ -127,6 +128,122 @@
 
       }
     }
+    /*
+     * Barič support application card. The grid auto-places children, so without these two
+     * rules the card would land in the left column under the form instead of under the
+     * stats it belongs with. Both are dropped once the grid collapses to one column.
+     */
+    #profileDataForm {
+      @media(min-width:1141px) {
+        grid-row:span 2;
+      }
+    }
+    #baricApply {
+      background:var(--colorBeige);
+      border-radius:12px;
+      @media(min-width:1141px) {
+        grid-column:2;
+      }
+      // Once the grid is a single column the card would sit below the form and the stats;
+      // on a phone the application is the thing to see first.
+      @media(max-width:1140px) {
+        order:-1;
+      }
+
+      h2 {
+        @include typography.type(h3);
+        color:var(--colorDarkBlue);
+        margin-top:1rem;
+      }
+
+      p {
+        @include typography.type(text);
+        line-height:1.6;
+        color:var(--colorDarkBlue);
+        margin-top:1rem;
+      }
+
+      .buttonPrimary {
+        width:100%;
+        text-align:center;
+        margin-top:1.5rem;
+      }
+
+      .baricApplyLabel {
+        @include typography.type(caption);
+        font-weight:700;
+        text-transform:uppercase;
+        letter-spacing:0.08em;
+        color:var(--colorDarkBlue);
+      }
+
+      // Withdrawing is a plain link rather than a button: it undoes the application and
+      // should not compete with the primary action elsewhere on the page.
+      .baricApplyWithdraw {
+        margin-top:1rem;
+        padding:0;
+        border:none;
+        background:transparent;
+        color:var(--colorDarkBlue);
+        text-decoration:underline;
+        cursor:pointer;
+        @include typography.type(text);
+        transition:0.3s ease color;
+        &:hover {
+          color:var(--colorOrange);
+        }
+        &:disabled {
+          opacity:0.5;
+          cursor:not-allowed;
+        }
+      }
+
+      &> a {
+        display:inline-block;
+        margin-top:1.5rem;
+        color:var(--colorDarkBlue);
+        text-decoration:underline;
+        @include typography.type(text);
+        &:hover {
+          color:var(--colorOrange);
+        }
+      }
+    }
+    // Status pill: a tinted background with a solid dot of the same hue. The three tints
+    // are local to this card - the brand palette has no muted red/amber/green pair.
+    .baricApplyStatus {
+      display:inline-flex;
+      align-items:center;
+      gap:0.45rem;
+      padding:0.3rem 0.7rem;
+      border-radius:999px;
+      @include typography.type(caption);
+      font-weight:600;
+
+      &:before {
+        content:'';
+        width:7px;
+        height:7px;
+        border-radius:50%;
+        background:currentColor;
+      }
+
+      &.blocked {
+        background:#FBE2E5;
+        color:#B3261E;
+      }
+
+      &.pending {
+        background:#FBEFC4;
+        color:#8A6400;
+      }
+
+      &.active {
+        background:#D9F0DF;
+        color:#1E7A3C;
+      }
+    }
+
     #profileDataLinks {
       grid-column:1 / -1;
       p {
@@ -146,6 +263,62 @@
           width:100%;
         }
       }
+    }
+  }
+}
+/* The confirm dialog is a top-layer element, so it sits outside #profileData's cascade. */
+.baricApplyDialog {
+  width:430px;
+  max-width:calc(100% - 2.5rem);
+  margin:auto;
+  padding:2rem;
+  border:none;
+  border-radius:16px;
+  background:white;
+  color:var(--colorDarkBlue);
+
+  &::backdrop {
+    background:rgba(0, 0, 0, 0.5);
+  }
+
+  h2 {
+    @include typography.type(h4);
+    color:var(--colorDarkBlue);
+  }
+
+  p {
+    @include typography.type(caption);
+    line-height:1.6;
+    margin-top:1rem;
+  }
+}
+
+.baricApplyDialogActions {
+  display:flex;
+  gap:1rem;
+  margin-top:1.75rem;
+
+  // The dialog is a compact confirmation, so its pair takes the small button rather than
+  // the page-level medium one.
+  .buttonPrimary {
+    @include buttons.button(small, primary);
+  }
+
+  .buttonSecondary {
+    @include buttons.button(small, secondary);
+  }
+
+  .buttonPrimary,
+  .buttonSecondary {
+    flex:1;
+    text-align:center;
+  }
+
+  @media(max-width:480px) {
+    flex-direction:column;
+    .buttonPrimary,
+    .buttonSecondary {
+      width:100%;
     }
   }
 }

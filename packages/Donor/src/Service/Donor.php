@@ -259,6 +259,23 @@ class Donor extends TableView
         );
     }
 
+    /**
+     * The Barič application made from the profile page: a standalone yes/no, where
+     * updateProfileData() carries the same answer alongside the name fields. Withdrawing
+     * stores false rather than NULL, so an answered-then-withdrawn donor stays
+     * distinguishable from one who never answered.
+     */
+    public function setAffectedByBarich(int $donorId, bool $affectedByBarich): void
+    {
+        // Same enforcement as updateProfileData(): eligibility is checked server-side, not
+        // only by which card the template renders.
+        if (!$this->canMarkAffectedByBarich($donorId)) {
+            throw new \Exception('Donor is not eligible for the Barič support application.');
+        }
+
+        $this->repo->updateAffectedByBarich($donorId, $affectedByBarich);
+    }
+
     /** Only donors with a confirmed/paid instruction see and may set the Barič checkbox. */
     public function canMarkAffectedByBarich(int $donorId): bool
     {

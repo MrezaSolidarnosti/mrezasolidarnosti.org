@@ -1,0 +1,84 @@
+@use '../setup/typography';
+
+/*
+ * The Barič appeal letter (/pismo-mreze-solidarnosti). Hardcoded page — delete with the
+ * homepage banner, its action and template.
+ */
+.baricLetter {
+  max-width:760px;
+  margin:0 auto;
+  padding:3rem 1.25rem 5rem 1.25rem;
+
+  &> h1 {
+    @include typography.type(h1);
+    color:var(--colorDarkBlue);
+    margin-top:0.75rem;
+    @media(max-width:768px) {
+      @include typography.type(h2);
+      color:var(--colorDarkBlue);
+    }
+  }
+}
+
+.baricLetterBack {
+  display:inline-flex;
+  align-items:center;
+  gap:0.5rem;
+  margin-bottom:1.5rem;
+  color:var(--colorDarkBlue);
+  @include typography.type(text);
+  transition:0.3s ease color;
+  &:hover {
+    color:var(--colorOrange);
+  }
+}
+
+.baricLetterBadge {
+  display:inline-block;
+  padding:0.4rem 0.75rem;
+  border-radius:999px;
+  background:var(--colorGreen);
+  color:var(--colorDarkBlue);
+  @include typography.type(caption);
+  font-weight:700;
+  text-transform:uppercase;
+  letter-spacing:0.08em;
+}
+
+.baricLetterBody {
+  margin-top:2.5rem;
+  padding:2.5rem;
+  border-radius:20px;
+  background:white;
+  color:var(--colorDarkBlue);
+  @media(max-width:600px) {
+    padding:1.5rem;
+  }
+
+  h2 {
+    @include typography.type(h4);
+    color:var(--colorDarkBlue);
+  }
+
+  p {
+    @include typography.type(text);
+    line-height:1.8;
+    margin-top:1.25rem;
+  }
+}
+
+.baricLetterThanks {
+  font-weight:700;
+}
+
+.baricLetterSignature {
+  font-weight:700;
+  @include typography.type(h5);
+  color:var(--colorDarkBlue);
+  margin-top:2rem !important;
+}
+
+.baricLetterMark {
+  display:block;
+  margin-top:1rem;
+}
