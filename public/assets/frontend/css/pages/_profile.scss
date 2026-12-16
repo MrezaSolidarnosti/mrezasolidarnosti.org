@@ -91,47 +91,6 @@ main {
           padding:0.75rem 2.25rem;
         }
       }
-      .baricSupport {
-        display:flex;
-        gap:0.875rem;
-        align-items:flex-start;
-        padding:1.25rem 1.5rem;
-        border-radius:10px;
-        background:#FFF1D6;
-        color:#2B2B2B;
-        .baricSupportIcon {
-          flex:0 0 auto;
-          display:flex;
-          align-items:center;
-          justify-content:center;
-          width:2.5rem;
-          height:2.5rem;
-          border-radius:50%;
-          background:var(--colorDarkBlue);
-        }
-        .baricSupportText {
-          display:flex;
-          flex-direction:column;
-          gap:0.25rem;
-        }
-        .baricSupportLabel {
-          font-size:0.6875rem;
-          font-weight:700;
-          letter-spacing:0.04em;
-          text-transform:uppercase;
-          color:#8A5A00;
-        }
-        strong {
-          font-size:1.0625rem;
-          font-weight:700;
-          color:#1A1A1A;
-        }
-        p {
-          font-size:0.9375rem;
-          line-height:1.5;
-          color:#4A4A4A;
-        }
-      }
       &#repression {
         background:var(--colorGreen);
         color:var(--colorDarkBlue);
@@ -306,6 +265,9 @@ main {
     }
   }
   #donationFormInner {
+    .baricSupport {
+      margin-bottom:1.5rem;
+    }
     max-width:866px;
     margin:2rem auto;
     #donationFormLogo {
@@ -512,4 +474,47 @@ main {
   width:122px;
   height:30px;
   object-fit:contain;
+}
+
+// "Barič support" note: on the education card and at the top of the donation form.
+.baricSupport {
+  display:flex;
+  gap:0.875rem;
+  align-items:flex-start;
+  padding:1.25rem 1.5rem;
+  border-radius:10px;
+  background:#FFF1D6;
+  color:#2B2B2B;
+  .baricSupportIcon {
+    flex:0 0 auto;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    width:2.5rem;
+    height:2.5rem;
+    border-radius:50%;
+    background:var(--colorDarkBlue);
+  }
+  .baricSupportText {
+    display:flex;
+    flex-direction:column;
+    gap:0.25rem;
+  }
+  .baricSupportLabel {
+    font-size:0.6875rem;
+    font-weight:700;
+    letter-spacing:0.04em;
+    text-transform:uppercase;
+    color:#8A5A00;
+  }
+  strong {
+    font-size:1.0625rem;
+    font-weight:700;
+    color:#1A1A1A;
+  }
+  p {
+    font-size:0.9375rem;
+    line-height:1.5;
+    color:#4A4A4A;
+  }
 }

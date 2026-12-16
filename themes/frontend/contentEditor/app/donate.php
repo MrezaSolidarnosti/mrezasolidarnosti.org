@@ -13,7 +13,7 @@
             <?php endif;?>
         </div>
         <div id="projectsProfile">
-            <div class="project" data-id="1" id="education" data-title="<?=$this->t('Hvala što ste izabrali da donirate za Mrežu solidarnosti za obrazovanje')?>">
+            <div class="project" data-id="1" id="education" data-title="<?=$this->t('Hvala što ste izabrali da donirate za Mrežu solidarnosti za obrazovanje i za Barič')?>">
                 <div class="projectLogo">
                     <svg width="140" height="43" viewBox="0 0 140 43" fill="none" xmlns="http://www.w3.org/2000/svg">
                         <g clip-path="url(#clip0_640_5610)">
@@ -113,11 +113,23 @@
 
             </div>
             <h2></h2>
+            <div class="baricSupport">
+                <span class="baricSupportIcon">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                        <path d="M12 20.5s-7.5-4.6-9.2-9.3C1.6 7.8 3.9 4.5 7.3 4.5c2 0 3.6 1.1 4.7 2.7 1.1-1.6 2.7-2.7 4.7-2.7 3.4 0 5.7 3.3 4.5 6.7-1.7 4.7-9.2 9.3-9.2 9.3z" stroke="#FFFFFF" stroke-width="2" stroke-linejoin="round"/>
+                    </svg>
+                </span>
+                <div class="baricSupportText">
+                    <span class="baricSupportLabel"><?=$this->t('Podrška za Barič')?></span>
+                    <strong><?=$this->t('Vaša donacija uključuje i pomoć za Barič')?></strong>
+                    <p><?=$this->t('Donacijom za obrazovanje pomažete i ljudima pogođenim eksplozijom u Bariču. Ne morate ništa posebno da birate – instrukcije za uplatu stižu kao i do sada.')?></p>
+                </div>
+            </div>
             <p id="donationFormDescription">
                 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                     <path d="M12 2C17.5228 2 22 6.47715 22 12C22 17.5228 17.5228 22 12 22C6.47715 22 2 17.5228 2 12C2 6.47715 6.47715 2 12 2ZM12 4C7.58172 4 4 7.58172 4 12C4 16.4183 7.58172 20 12 20C16.4183 20 20 16.4183 20 12C20 7.58172 16.4183 4 12 4ZM12 11C12.5523 11 13 11.4477 13 12V15H13.5C14.0523 15 14.5 15.4477 14.5 16C14.5 16.5523 14.0523 17 13.5 17H10.5C9.94772 17 9.5 16.5523 9.5 16C9.5 15.4477 9.94772 15 10.5 15H11V13H10.5C9.94772 13 9.5 12.5523 9.5 12C9.5 11.4477 9.94772 11 10.5 11H12ZM11.75 7C12.4404 7 13 7.55964 13 8.25C13 8.94036 12.4404 9.5 11.75 9.5C11.0596 9.5 10.5 8.94036 10.5 8.25C10.5 7.55964 11.0596 7 11.75 7Z" fill="#262185"/>
                 </svg>
-                <span><?=$this->t('Ovde možete uneti informacije o frenkvenciji, iznosu i načinima na koje možete izvršiti donaciju. Kada bude bilo potrebe, sistem će Vam poslate instrukcije za uplatu, koje će se nalaziti na stranici Instrukcije za uplatu.')?></span>
+                <span><?=$this->t('Ovde možete uneti informacije o frekvenciji, iznosu i načinima na koje možete izvršiti donaciju. Kada bude bilo potrebe, sistem će Vam poslati instrukcije za uplatu, koje će se nalaziti na stranici Instrukcije za uplatu.')?></span>
             </p>
             <div id="donationFormFields">
                 <?php
@@ -211,5 +223,5 @@
         'projectId' => $block['existingProjectId'] ?? null,
         'paymentMethods' => $block['existingPaymentMethods'] ?? [],
     ])?></script>
-    <script type="module" src="<?=FRONT_ASSET_URL?>/js/donate.js?v=1.0.0"></script>
+    <script type="module" src="<?=FRONT_ASSET_URL?>/js/donate.js?v=1.0.1"></script>
 <?php endif; ?>

@@ -24,6 +24,7 @@ export default class Donate {
         this.#setForm();
         this.#listenToEvents();
         this.#preselectExistingProject();
+        this.#openExistingProject();
         this.#setupComplete = true;
     }
 
@@ -80,9 +81,16 @@ export default class Donate {
         this.eventEmitter.emit('prefillForm', existingData);
     }
 
+    /**
+     * A donor who already has a saved pledge for a project on this page skips the card
+     * step and lands straight in its form, prefilled. Pledges to a project without a card
+     * (repression, or both) find no match here and keep the card step. The showForm
+     * listener does the prefill, so it is not emitted again here.
+     */
     #openExistingProject() {
         const existingData = this.#getExistingData();
-        if (!existingData || existingData.projectId === null || existingData.projectId === undefined) {
+        if (!existingData || existingData.projectId === null || existingData.projectId === undefined
+            || !(existingData.paymentMethods ?? []).length) {
             return;
         }
         const project = this.#projects.find((project) => project.projectId === String(existingData.projectId));
@@ -90,7 +98,6 @@ export default class Donate {
             return;
         }
         this.eventEmitter.emit('showForm', project);
-        this.eventEmitter.emit('prefillForm', existingData);
     }
 
     #getExistingData() {
