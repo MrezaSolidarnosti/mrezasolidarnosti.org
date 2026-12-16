@@ -5205,7 +5205,7 @@ main:has(#donationForm.active) {
   border-color: #FFFFFF;
   padding: 0.75rem 2.25rem;
 }
-#profileContent #projectsProfile .project .baricSupport {
+.baricSupport {
   display: flex;
   gap: 0.875rem;
   align-items: flex-start;
@@ -5214,7 +5214,7 @@ main:has(#donationForm.active) {
   background: #FFF1D6;
   color: #2B2B2B;
 }
-#profileContent #projectsProfile .project .baricSupport .baricSupportIcon {
+.baricSupport .baricSupportIcon {
   flex: 0 0 auto;
   display: flex;
   align-items: center;
@@ -5224,24 +5224,24 @@ main:has(#donationForm.active) {
   border-radius: 50%;
   background: var(--colorDarkBlue);
 }
-#profileContent #projectsProfile .project .baricSupport .baricSupportText {
+.baricSupport .baricSupportText {
   display: flex;
   flex-direction: column;
   gap: 0.25rem;
 }
-#profileContent #projectsProfile .project .baricSupport .baricSupportLabel {
+.baricSupport .baricSupportLabel {
   font-size: 0.6875rem;
   font-weight: 700;
   letter-spacing: 0.04em;
   text-transform: uppercase;
   color: #8A5A00;
 }
-#profileContent #projectsProfile .project .baricSupport strong {
+.baricSupport strong {
   font-size: 1.0625rem;
   font-weight: 700;
   color: #1A1A1A;
 }
-#profileContent #projectsProfile .project .baricSupport p {
+.baricSupport p {
   font-size: 0.9375rem;
   line-height: 1.5;
   color: #4A4A4A;
@@ -5408,6 +5408,9 @@ main:has(#donationForm.active) {
     font-weight: 600;
     line-height: 1.2;
   }
+}
+#donationForm #donationFormInner .baricSupport {
+  margin-bottom: 1.5rem;
 }
 #donationForm #donationFormInner #donationFormDescription {
   display: flex;
