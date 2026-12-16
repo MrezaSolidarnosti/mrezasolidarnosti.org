@@ -5141,13 +5141,9 @@ main:has(#donationForm.active) {
   margin-top: 3rem;
   margin-bottom: 3rem;
   display: grid;
-  grid-template-columns: 1fr 1fr 1fr;
+  grid-template-columns: minmax(0, 41.625rem);
+  justify-content: center;
   gap: 1.5rem;
-}
-@media (max-width: 1100px) {
-  #profileContent #projectsProfile {
-    grid-template-columns: 1fr;
-  }
 }
 #profileContent #projectsProfile .project {
   padding: 1.5rem;
@@ -5195,6 +5191,60 @@ main:has(#donationForm.active) {
 #profileContent #projectsProfile .project#education {
   background: var(--colorBlue);
   color: var(--colorBeige);
+}
+#profileContent #projectsProfile .project#education {
+  padding: 2.5rem;
+}
+@media (max-width: 600px) {
+  #profileContent #projectsProfile .project#education {
+    padding: 1.5rem;
+  }
+}
+#profileContent #projectsProfile .project#education button {
+  background: #FFFFFF;
+  border-color: #FFFFFF;
+  padding: 0.75rem 2.25rem;
+}
+#profileContent #projectsProfile .project .baricSupport {
+  display: flex;
+  gap: 0.875rem;
+  align-items: flex-start;
+  padding: 1.25rem 1.5rem;
+  border-radius: 10px;
+  background: #FFF1D6;
+  color: #2B2B2B;
+}
+#profileContent #projectsProfile .project .baricSupport .baricSupportIcon {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  background: var(--colorDarkBlue);
+}
+#profileContent #projectsProfile .project .baricSupport .baricSupportText {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+#profileContent #projectsProfile .project .baricSupport .baricSupportLabel {
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #8A5A00;
+}
+#profileContent #projectsProfile .project .baricSupport strong {
+  font-size: 1.0625rem;
+  font-weight: 700;
+  color: #1A1A1A;
+}
+#profileContent #projectsProfile .project .baricSupport p {
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  color: #4A4A4A;
 }
 #profileContent #projectsProfile .project#repression {
   background: var(--colorGreen);

@@ -38,11 +38,10 @@ main {
     margin-top:3rem;
     margin-bottom:3rem;
     display:grid;
-    grid-template-columns:1fr 1fr 1fr;
+    // One card (education, which also carries Barič), centred.
+    grid-template-columns:minmax(0, 41.625rem);
+    justify-content:center;
     gap:1.5rem;
-    @media(max-width:1100px) {
-      grid-template-columns:1fr;
-    }
     .project {
       padding:1.5rem;
       display:flex;
@@ -82,6 +81,56 @@ main {
       &#education {
         background:var(--colorBlue);
         color:var(--colorBeige);
+        padding:2.5rem;
+        @media(max-width:600px) {
+          padding:1.5rem;
+        }
+        button {
+          background:#FFFFFF;
+          border-color:#FFFFFF;
+          padding:0.75rem 2.25rem;
+        }
+      }
+      .baricSupport {
+        display:flex;
+        gap:0.875rem;
+        align-items:flex-start;
+        padding:1.25rem 1.5rem;
+        border-radius:10px;
+        background:#FFF1D6;
+        color:#2B2B2B;
+        .baricSupportIcon {
+          flex:0 0 auto;
+          display:flex;
+          align-items:center;
+          justify-content:center;
+          width:2.5rem;
+          height:2.5rem;
+          border-radius:50%;
+          background:var(--colorDarkBlue);
+        }
+        .baricSupportText {
+          display:flex;
+          flex-direction:column;
+          gap:0.25rem;
+        }
+        .baricSupportLabel {
+          font-size:0.6875rem;
+          font-weight:700;
+          letter-spacing:0.04em;
+          text-transform:uppercase;
+          color:#8A5A00;
+        }
+        strong {
+          font-size:1.0625rem;
+          font-weight:700;
+          color:#1A1A1A;
+        }
+        p {
+          font-size:0.9375rem;
+          line-height:1.5;
+          color:#4A4A4A;
+        }
       }
       &#repression {
         background:var(--colorGreen);
