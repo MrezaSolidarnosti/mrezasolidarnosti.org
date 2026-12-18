@@ -173,6 +173,9 @@ return array(
         // Run: php public/cli.php createTransactionsUrgent run [target=4000000]
         //      ("dry" to preview; run check/donor-activity.sql first to pick the target)
         'createTransactionsUrgent' => \Solidarity\Backend\Action\CreateTransactionUrgent::class,
+        // One-off: re-send the "new instructions" mail for a round whose mails failed.
+        // Run: php public/cli.php resendInstructionsMail dry from=<first id> to=<last id>
+        'resendInstructionsMail' => \Solidarity\Backend\Action\ResendInstructionsMail::class,
         // Expire unpaid instructions past 72h. MUST run immediately before createTransactions
         // so the freed budget is reallocated in the same cycle.
         // Run: php public/cli.php expireInstructions run   (use "dry" to preview)
