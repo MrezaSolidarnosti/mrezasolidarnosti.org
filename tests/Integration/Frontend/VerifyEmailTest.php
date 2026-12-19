@@ -164,6 +164,15 @@ final class VerifyEmailTest extends FrontendActionTestCase
         $this->verify($donor, login: $login, baric: true);
     }
 
+    // ---- the donate CTA -----------------------------------------------------
+
+    public function testADonateLinkLandsOnTheDonatePage(): void
+    {
+        $donor = $this->createDonor(status: Donor::STATUS_VERIFIED);
+
+        self::assertSame('/doniraj', $this->redirectPath($this->verify($donor, donate: true)));
+    }
+
     // ---- helpers ------------------------------------------------------------
 
     private function donorWithInstruction(int $status): Donor
@@ -182,7 +191,7 @@ final class VerifyEmailTest extends FrontendActionTestCase
         return $donor;
     }
 
-    private function verify(Donor $donor, ?LoginService $login = null, ?Locale $locale = null, bool $baric = false): ResponseInterface
+    private function verify(Donor $donor, ?LoginService $login = null, ?Locale $locale = null, bool $baric = false, bool $donate = false): ResponseInterface
     {
         $authenticator = $this->createStub(AuthenticatorRegistry::class);
         $authenticator->method('authenticate')->willReturn($donor);
@@ -219,7 +228,7 @@ final class VerifyEmailTest extends FrontendActionTestCase
         // link and spending the single-use token before the donor ever clicked. Everything
         // these tests assert (verify, log in, redirect) now happens on the POST.
         return $action(
-            (new ServerRequest('POST', '/donor/verifyEmail'))->withParsedBody(['token' => 't'] + ($baric ? ['baric' => '1'] : [])),
+            (new ServerRequest('POST', '/donor/verifyEmail'))->withParsedBody(['token' => 't'] + ($baric ? ['baric' => '1'] : []) + ($donate ? ['donate' => '1'] : [])),
             $this->emptyResponse(),
         );
     }

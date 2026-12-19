@@ -93,8 +93,9 @@ class Donor extends TableView
      *
      * $markBaric: the request came from the Barič CTA, so logging in through this link also
      * ticks affectedByBarich (VerifyEmail, eligible donors only).
+     * $toDonate: logging in through this link lands on the donate page.
      */
-    public function requestLoginLink(string $email, bool $markBaric = false): void
+    public function requestLoginLink(string $email, bool $markBaric = false, bool $toDonate = false): void
     {
         $donor = $this->repo->findByEmail($email);
         if (!$donor) {
@@ -113,7 +114,7 @@ class Donor extends TableView
         }
 
         try {
-            $this->mailer->sendDonorLoginMail($email, $donor->getDisplayName(), $token, $markBaric);
+            $this->mailer->sendDonorLoginMail($email, $donor->getDisplayName(), $token, $markBaric, $toDonate);
         } catch (\Throwable $e) {
             // Info, not error: an Error record goes to the error-notice mail handler and the
             // dated log file, and a failure in either takes the login request down with it.

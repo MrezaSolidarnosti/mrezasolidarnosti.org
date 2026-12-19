@@ -33,7 +33,8 @@ class Login extends BaseAction
             }
             // The Barič CTA sends donors to the login page with ?baric=1 and login.js
             // forwards it; the flag rides on the emailed link (see Mailer::sendDonorLoginMail).
-            $this->donor->requestLoginLink($email, !empty($data['baric']));
+            // ?donate=1 ("Želim da doniram" in the Barič appeal mail) works the same way.
+            $this->donor->requestLoginLink($email, !empty($data['baric']), !empty($data['donate']));
         }
         // Localize the redirect: on `en` this resolves to the translated page slug
         // (e.g. /en/login-link-sent); on the default locale it stays /login-link-poslat.

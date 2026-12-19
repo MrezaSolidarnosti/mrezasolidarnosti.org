@@ -104,12 +104,13 @@ class Mailer extends \Skeletor\Core\Mailer\Service\MailerSendMailer
         $this->send($recipients, $subject, $body);
     }
 
-    public function sendDonorLoginMail(string $email, string $displayName, string $token, bool $markBaric = false): void
+    public function sendDonorLoginMail(string $email, string $displayName, string $token, bool $markBaric = false, bool $toDonate = false): void
     {
         $baseUrl = $this->config->offsetGet('baseUrl');
-        // The Barič intent travels in the link, not the session: the mail is often opened
-        // on another device or browser than the one that asked for it.
-        $magicLinkUrl = $baseUrl . '/donor/verifyEmail?token=' . $token . ($markBaric ? '&baric=1' : '');
+        // The Barič and donate intents travel in the link, not the session: the mail is often
+        // opened on another device or browser than the one that asked for it.
+        $magicLinkUrl = $baseUrl . '/donor/verifyEmail?token=' . $token . ($markBaric ? '&baric=1' : '')
+            . ($toDonate ? '&donate=1' : '');
 
         $body = $this->render('magicLink', [
             'displayName' => $displayName,
@@ -141,6 +142,26 @@ class Mailer extends \Skeletor\Core\Mailer\Service\MailerSendMailer
             'baseUrl' => $this->config->offsetGet('baseUrl'),
         ]);
         $subject = 'Solidarnost za Barič';
+
+        $this->send([new Recipient($email, $displayName !== '' ? $displayName : $email)], $subject, $body);
+    }
+
+    /**
+     * The "help Barič" donation appeal `mailDonorsBaricDonate` sends to donors and delegates.
+     *
+     * $isDonor picks the donate link: a donor logs in and lands on the donate page, while a
+     * delegate with no donor account goes to registration - the login form would tell them to
+     * check their inbox and never send anything.
+     */
+    public function sendDonorBaricDonateMail(string $email, string $displayName, bool $isDonor = true): void
+    {
+        $body = $this->render('donorBaricDonate', [
+            'displayName' => $displayName,
+            'baseUrl' => $this->config->offsetGet('baseUrl'),
+            'donateUrl' => $this->config->offsetGet('baseUrl')
+                . ($isDonor ? '/logovanje?donate=1' : '/registracija-donatora'),
+        ]);
+        $subject = 'Barič: pomozimo ljudima iz naše zajednice';
 
         $this->send([new Recipient($email, $displayName !== '' ? $displayName : $email)], $subject, $body);
     }

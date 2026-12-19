@@ -31,7 +31,7 @@ final class DonorServiceTest extends IntegrationTestCase
     /** @var list<array{string, string, bool}> calls to MagicLinkService::requestMagicLink */
     private array $linksIssued = [];
 
-    /** @var list<array{string, ?string, string, bool}> calls to Mailer::sendDonorLoginMail */
+    /** @var list<array{string, ?string, string, bool, bool}> calls to Mailer::sendDonorLoginMail */
     private array $mailsSent = [];
 
     protected function setUp(): void
@@ -89,7 +89,7 @@ final class DonorServiceTest extends IntegrationTestCase
         $service->requestLoginLink('known@example.com');
 
         self::assertSame([['known@example.com', 'donor', false]], $this->linksIssued);
-        self::assertSame([['known@example.com', $donor->getDisplayName(), 'issued-token', false]], $this->mailsSent);
+        self::assertSame([['known@example.com', $donor->getDisplayName(), 'issued-token', false, false]], $this->mailsSent);
     }
 
     public function testABaricRequestAsksForABaricLink(): void
@@ -99,6 +99,16 @@ final class DonorServiceTest extends IntegrationTestCase
         $this->donorService()->requestLoginLink('known@example.com', true);
 
         self::assertTrue($this->mailsSent[0][3]);
+    }
+
+    public function testADonateRequestAsksForADonateLink(): void
+    {
+        $this->createDonor('known@example.com');
+
+        $this->donorService()->requestLoginLink('known@example.com', toDonate: true);
+
+        self::assertFalse($this->mailsSent[0][3]);
+        self::assertTrue($this->mailsSent[0][4]);
     }
 
     public function testAnAddressNobodyRegisteredIsAnsweredWithSilence(): void
@@ -316,8 +326,8 @@ final class DonorServiceTest extends IntegrationTestCase
     {
         $mailer = $this->createStub(Mailer::class);
         $mailer->method('sendDonorLoginMail')->willReturnCallback(
-            function (string $email, string $displayName, string $token, bool $markBaric = false): void {
-                $this->mailsSent[] = [$email, $displayName, $token, $markBaric];
+            function (string $email, string $displayName, string $token, bool $markBaric = false, bool $toDonate = false): void {
+                $this->mailsSent[] = [$email, $displayName, $token, $markBaric, $toDonate];
             },
         );
 

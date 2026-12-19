@@ -49,7 +49,12 @@ trait LocalePreferenceTrait
         }
         $translated = $this->pageRepository->findTranslatedSlug($currentSlug, $default, $preferred);
         if ($translated !== null) {
-            return $this->redirect($this->locale->localize('/' . $translated, $preferred));
+            // Keep the login intents (?baric=1, ?donate=1), or an emailed link loses its
+            // purpose for a reader who prefers the other language.
+            $intent = http_build_query(array_intersect_key($_GET, ['baric' => 1, 'donate' => 1]));
+            return $this->redirect(
+                $this->locale->localize('/' . $translated, $preferred) . ($intent !== '' ? '?' . $intent : '')
+            );
         }
         return null;
     }

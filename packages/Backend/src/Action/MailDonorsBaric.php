@@ -14,7 +14,7 @@ class MailDonorsBaric extends MailDonors
 {
     protected const COMMAND = 'mailDonorsBaric';
 
-    protected function sendOne(string $email, string $displayName): void
+    protected function sendOne(string $email, string $displayName, ?object $recipient = null): void
     {
         $this->mailer->sendDonorBaricMail($email, $displayName);
     }

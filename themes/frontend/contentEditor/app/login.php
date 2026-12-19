@@ -38,5 +38,5 @@
             </div>
         </div>
     <?php endif; ?>
-    <script type="module" src="<?=FRONT_ASSET_URL?>/js/login.js?v=0.0.3"></script>
+    <script type="module" src="<?=FRONT_ASSET_URL?>/js/login.js?v=0.0.4"></script>
 <?php endif; ?>

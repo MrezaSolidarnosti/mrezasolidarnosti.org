@@ -31,6 +31,9 @@
         <?php if (!empty($data['baric'])): // from the Barič CTA, see VerifyEmail ?>
             <input type="hidden" name="baric" value="1">
         <?php endif; ?>
+        <?php if (!empty($data['donate'])): // land on the donate page, see VerifyEmail ?>
+            <input type="hidden" name="donate" value="1">
+        <?php endif; ?>
         <button type="submit" class="buttonPrimary centered"><?=$this->t('Uloguj se')?></button>
     </form>
 </div>

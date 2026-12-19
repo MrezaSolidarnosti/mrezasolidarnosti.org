@@ -6,6 +6,8 @@ use Skeletor\Core\Config\Config;
 use League\Plates\Engine;
 use Psr\Log\LoggerInterface as Logger;
 use Skeletor\Core\Action\Web\Html;
+use Solidarity\Delegate\Entity\Delegate;
+use Solidarity\Donor\Entity\Donor;
 use Solidarity\Donor\Repository\DonorRepository;
 use Solidarity\Mailer\Service\Mailer;
 
@@ -39,7 +41,7 @@ class MailDonors extends Html
         Logger $logger,
         Config $config,
         Engine $template,
-        private DonorRepository $donors,
+        protected DonorRepository $donors,
         protected Mailer $mailer,
     ) {
         parent::__construct($logger, $config, $template);
@@ -77,7 +79,7 @@ class MailDonors extends Html
             return $response;
         }
 
-        $recipients = $this->donors->getBroadcastRecipients();
+        $recipients = $this->recipients();
         echo sprintf(
             '=== MAIL DONORS %s — %s === %d recipient(s)',
             $dry ? 'DRY-RUN' : 'RUN', date('Y-m-d H:i:s'), count($recipients)
@@ -85,20 +87,21 @@ class MailDonors extends Html
 
         $sent = 0;
         $failed = 0;
-        foreach ($recipients as $donor) {
+        foreach ($recipients as $recipient) {
+            $type = $recipient instanceof Delegate ? 'delegate' : 'donor';
             if ($dry) {
-                echo sprintf("  %-8d %s\n", $donor->id, $donor->email);
+                echo sprintf("  %-8s %-8d %s\n", $type, $recipient->getId(), $recipient->email);
                 continue;
             }
             try {
-                $this->sendOne($donor->email, (string) $donor->getDisplayName());
+                $this->sendOne($recipient->email, (string) $recipient->getDisplayName(), $recipient);
                 $sent++;
             } catch (\Throwable $e) {
                 $failed++;
                 $this->getLogger()->error(sprintf(
-                    'Broadcast mail failed for donor %d (%s): %s', $donor->id, $donor->email, $e->getMessage()
+                    'Broadcast mail failed for %s %d (%s): %s', $type, $recipient->getId(), $recipient->email, $e->getMessage()
                 ));
-                echo sprintf("  FAILED  %-8d %s — %s\n", $donor->id, $donor->email, $e->getMessage());
+                echo sprintf("  FAILED  %-8s %-8d %s — %s\n", $type, $recipient->getId(), $recipient->email, $e->getMessage());
             }
         }
 
@@ -110,14 +113,27 @@ class MailDonors extends Html
         $summary = sprintf('%d sent, %d failed.', $sent, $failed);
         echo $summary . PHP_EOL;
         if ($failed) {
-            $this->getLogger()->error('mailDonors: ' . $summary . ' See the log for addresses.');
+            $this->getLogger()->error(static::COMMAND . ': ' . $summary . ' See the log for addresses.');
         }
 
         return $response;
     }
 
-    /** The one mail this command sends. Subclasses send a different announcement here. */
-    protected function sendOne(string $email, string $displayName): void
+    /**
+     * Who gets the mail. Subclasses may widen it.
+     *
+     * @return list<Donor|Delegate>
+     */
+    protected function recipients(): array
+    {
+        return $this->donors->getBroadcastRecipients();
+    }
+
+    /**
+     * The one mail this command sends. Subclasses send a different announcement here.
+     * $recipient is null for a test= copy.
+     */
+    protected function sendOne(string $email, string $displayName, ?object $recipient = null): void
     {
         $this->mailer->sendDonorBroadcastMail($email, $displayName);
     }

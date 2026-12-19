@@ -96,6 +96,12 @@ class PageAction extends BaseAction
             && in_array($slug, ['logovanje', 'login'], true)) {
             return $this->redirect($this->locale->localizeUrl('/korisnicki-podaci'));
         }
+        // Same for ?donate=1, whose destination is the donate page.
+        if ($this->session->isDonor()
+            && !empty($query['donate'])
+            && in_array($slug, ['logovanje', 'login'], true)) {
+            return $this->redirect($this->locale->localizeUrl('/doniraj'));
+        }
         // @TODO add english slugs, check what else is required
         if ($this->session->isLoggedIn()
             && in_array($slug, ['registracija-donatora', 'logovanje', 'potvrdi-email'], true)) {

@@ -235,6 +235,37 @@ final class MailerRoutingTest extends TestCase
         );
     }
 
+    public function testADonateLoginMailMarksTheLink(): void
+    {
+        $mailer = $this->mailer('development', expectSmtp: true, expectMailerSend: false);
+
+        $mailer->sendDonorLoginMail('donor@example.com', 'Petar', 'the-token', toDonate: true);
+
+        self::assertSame(
+            self::BASE_URL . '/donor/verifyEmail?token=the-token&donate=1',
+            $this->renderedData('magicLink')['loginUrl'] ?? null,
+        );
+    }
+
+    public function testTheBaricAppealSendsDonorsToLogin(): void
+    {
+        $mailer = $this->mailer('development', expectSmtp: true, expectMailerSend: false);
+
+        $mailer->sendDonorBaricDonateMail('donor@example.com', 'Petar');
+
+        self::assertSame(self::BASE_URL . '/logovanje?donate=1', $this->renderedData('donorBaricDonate')['donateUrl'] ?? null);
+        self::assertSame('Barič: pomozimo ljudima iz naše zajednice', $this->smtp->Subject);
+    }
+
+    public function testTheBaricAppealSendsDelegatesToRegistration(): void
+    {
+        $mailer = $this->mailer('development', expectSmtp: true, expectMailerSend: false);
+
+        $mailer->sendDonorBaricDonateMail('delegate@example.com', 'Mika', false);
+
+        self::assertSame(self::BASE_URL . '/registracija-donatora', $this->renderedData('donorBaricDonate')['donateUrl'] ?? null);
+    }
+
     public function testTheRegistrationMailCarriesTheVerificationToken(): void
     {
         $mailer = $this->mailer('development', expectSmtp: true, expectMailerSend: false);
