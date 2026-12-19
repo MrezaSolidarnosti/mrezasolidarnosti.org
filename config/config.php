@@ -195,6 +195,8 @@ return array(
         'mailDonors' => \Solidarity\Backend\Action\MailDonors::class,
         // Barič appeal to every donor (themes/email/donorBaric.php). Same modes: dry|test=<email>|run.
         'mailDonorsBaric' => \Solidarity\Backend\Action\MailDonorsBaric::class,
+        // "Help Barič" donation appeal to every donor and delegate (themes/email/donorBaricDonate.php). Same modes.
+        'mailDonorsBaricDonate' => \Solidarity\Backend\Action\MailDonorsBaricDonate::class,
         // Clear the Translator's Redis cache after a manual `translation` table edit/import.
         // Run: `php public/cli.php resetTranslationsCache run`   (the 2nd arg is required but ignored)
         // ---- one-shot migration, delete after cutover -------------------------------

@@ -52,6 +52,25 @@ class DelegateRepository extends TableViewRepository implements LoginRepositoryI
         ];
     }
 
+    /**
+     * Who a delegate announcement goes to: everyone but PROBLEM accounts, the same rule as
+     * DonorRepository::getBroadcastRecipients(). NEW (not yet verified) ones are included.
+     *
+     * @return Delegate[]
+     */
+    public function getBroadcastRecipients(): array
+    {
+        return $this->entityManager->createQueryBuilder()
+            ->select('d')
+            ->from(Delegate::class, 'd')
+            ->where('d.status <> :excluded')
+            ->andWhere("d.email <> ''")
+            ->setParameter('excluded', Delegate::STATUS_PROBLEM)
+            ->orderBy('d.id', 'ASC')
+            ->getQuery()
+            ->getResult();
+    }
+
     public function getAffectedDelegates()
     {
         $sql = "SELECT d.* FROM delegate d WHERE

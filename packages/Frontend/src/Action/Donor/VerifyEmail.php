@@ -63,6 +63,7 @@ class VerifyEmail extends BaseAction
                 return $this->respond('donor/confirmMagicLink', [
                     'token' => $token,
                     'baric' => !empty($request->getQueryParams()['baric']),
+                    'donate' => !empty($request->getQueryParams()['donate']),
                 ]);
             }
 
@@ -116,6 +117,10 @@ class VerifyEmail extends BaseAction
             // donor's profile has no checkbox, so the usual landing serves them better.
             if ($markedBaric) {
                 return $this->redirect($this->locale->localizeUrl('/korisnicki-podaci'));
+            }
+            // Came to donate (?donate=1 on the login page): take them there.
+            if (!empty($request->getParsedBody()['donate'])) {
+                return $this->redirect($this->locale->localizeUrl('/doniraj'));
             }
             if($verifyingAfterRegister) {
                 return $this->redirect($this->locale->localizeUrl('/registrovani-ste'));

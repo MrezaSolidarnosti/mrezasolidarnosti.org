@@ -22,11 +22,14 @@ document.addEventListener('DOMContentLoaded', (e) => {
                 }
                 try {
                     const body = new FormData(form);
-                    // The Barič CTA links here as ?baric=1; passing it on makes the emailed
-                    // login link tick the donor's "affected by Barič" box.
-                    if (new URLSearchParams(window.location.search).get('baric') === '1') {
-                        body.append('baric', '1');
-                    }
+                    // Passed on to the emailed login link. baric: tick the donor's "affected
+                    // by Barič" box. donate: land on the donate page after login.
+                    const params = new URLSearchParams(window.location.search);
+                    ['baric', 'donate'].forEach((intent) => {
+                        if (params.get(intent) === '1') {
+                            body.append(intent, '1');
+                        }
+                    });
                     const res = await fetch(form.action, {
                         method: 'POST',
                         body

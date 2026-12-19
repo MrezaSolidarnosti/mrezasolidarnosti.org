@@ -11,8 +11,9 @@ if ($src === false) {
     exit(1);
 }
 
-$config = require $file;
-$exists = is_array($config) && array_key_exists('versionString', $config);
+// Read as text, never executed: config-local.php may use constants (APP_PATH, ...) that only the
+// app's bootstrap defines, so requiring it here can be a fatal error.
+$exists = preg_match('/([\'"])versionString\1\s*=>/', $src) === 1;
 $q = var_export($version, true);
 
 if ($exists) {

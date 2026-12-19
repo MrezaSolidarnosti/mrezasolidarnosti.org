@@ -376,6 +376,20 @@ $container->set(Engine::class, function() use ($container) {
 
         return $html;
     });
+    // @TODO Move to the Skeletor convention: every t() key is English (en-us,
+    //       Translator::SOURCE_LANGUAGE) and is its own default text; other languages, and en-us
+    //       overrides, are rows in `translation`. Needed here:
+    //       1. rewrite the Serbian t() strings in themes/frontend to English keys (the long letter
+    //          paragraphs probably belong in page content, not t());
+    //       2. one-off migration of the rows: today originalString is Serbian and the 'en' row's
+    //          translatedString English - re-key each to the English text, with the Serbian as the
+    //          sr-sr translation;
+    //       3. language codes to en-us / sr-sr (Locale's 'sr' / 'en' map onto them);
+    //       4. always load the Translator (drop the pass-through and the isDefault() branch), and
+    //          set translator.jsInvert off and jsLanguages to the new codes in config.php;
+    //       5. cliMap 'collectTranslations' => Skeletor\Translator\Action\CollectTranslations, run
+    //          on deploy (see the jobs recipe's translations:collect).
+    //       Needs a dj_avolak/skeletor release with TranslationCollector.
     // i18n: the default locale (sr) is the source language strings are authored in,
     // so t() is a pass-through there. For any other frontend locale, drive t() through
     // the Translator (SR source -> translated string, falling back to the original).

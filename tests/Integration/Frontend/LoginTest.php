@@ -32,7 +32,7 @@ final class LoginTest extends FrontendActionTestCase
     public function testAPlainLoginDoesNotAskForABaricLink(): void
     {
         $service = $this->createMock(DonorService::class);
-        $service->expects(self::once())->method('requestLoginLink')->with('donor@example.com', false);
+        $service->expects(self::once())->method('requestLoginLink')->with('donor@example.com', false, false);
 
         $this->action($service)($this->post(['email' => 'donor@example.com']), $this->emptyResponse());
     }
@@ -40,9 +40,17 @@ final class LoginTest extends FrontendActionTestCase
     public function testTheBaricCtaAsksForABaricLink(): void
     {
         $service = $this->createMock(DonorService::class);
-        $service->expects(self::once())->method('requestLoginLink')->with('donor@example.com', true);
+        $service->expects(self::once())->method('requestLoginLink')->with('donor@example.com', true, false);
 
         $this->action($service)($this->post(['email' => 'donor@example.com', 'baric' => '1']), $this->emptyResponse());
+    }
+
+    public function testTheDonateCtaAsksForADonateLink(): void
+    {
+        $service = $this->createMock(DonorService::class);
+        $service->expects(self::once())->method('requestLoginLink')->with('donor@example.com', false, true);
+
+        $this->action($service)($this->post(['email' => 'donor@example.com', 'donate' => '1']), $this->emptyResponse());
     }
 
     public function testTheAddressIsTrimmedBeforeItIsUsed(): void
