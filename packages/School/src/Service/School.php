@@ -23,7 +23,10 @@ class School extends TableView
     {
         $data = [];
         foreach ($this->repo->fetchAll($params, $limit, $order) as $entity) {
-            $data[$entity->id] = $entity->{$property} . ' '. $entity->city->name;
+            // Same "Name, City" label as the form pickers, so a school reads the same everywhere.
+            $data[$entity->id] = $property === 'name'
+                ? $entity->getNameWithCity()
+                : $entity->{$property} . ' ' . ($entity->city?->name ?? '');
         }
 
         return $data;
@@ -43,6 +46,9 @@ class School extends TableView
                 'schoolType' => $school->type->name,
                 'city' => $school->city->name,
                 'createdAt' => $school->getCreatedAt()->format('d.m.Y'),
+                // Not a table column (compileTableColumns leaves it out, so the list ignores
+                // it): the label the admin school pickers (AjaxInputSearch) show.
+                'nameWithCity' => $school->getNameWithCity(),
 //                'updatedAt' => $transaction->getUpdatedAt()->format('d.m.Y'),
             ];
             $items[] = [

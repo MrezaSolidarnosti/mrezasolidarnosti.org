@@ -55,31 +55,31 @@ $assignedSchools = array_pad($assignedSchools, 3, null);
 $school1 = (new \Skeletor\Form\InputTypes\AjaxInputSearch\AjaxInputSearch(
     'schools[0]',
     '/school/tableHandler/',
-    'name',
+    'nameWithCity',
     'id',
     'School 1',
     $assignedSchools[0]?->getId() ?? null,
-    $assignedSchools[0]?->name ?? null,
+    $assignedSchools[0]?->getNameWithCity(),
     'Search schools...',
 ));
 $school2 = (new \Skeletor\Form\InputTypes\AjaxInputSearch\AjaxInputSearch(
     'schools[1]',
     '/school/tableHandler/',
-    'name',
+    'nameWithCity',
     'id',
     'School 2',
     $assignedSchools[1]?->getId() ?? null,
-    $assignedSchools[1]?->name ?? null,
+    $assignedSchools[1]?->getNameWithCity(),
     'Search schools...',
 ));
     $school3 = (new \Skeletor\Form\InputTypes\AjaxInputSearch\AjaxInputSearch(
         'schools[2]',
         '/school/tableHandler/',
-        'name',
+        'nameWithCity',
         'id',
         'School 3',
         $assignedSchools[2]?->getId() ?? null,
-        $assignedSchools[2]?->name ?? null,
+        $assignedSchools[2]?->getNameWithCity(),
         'Search schools...',
     ));
 

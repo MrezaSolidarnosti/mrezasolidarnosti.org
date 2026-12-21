@@ -43,11 +43,11 @@ $delegateSelect = (new \Skeletor\Form\InputTypes\AjaxInputSearch\AjaxInputSearch
 $schoolSelect = (new \Skeletor\Form\InputTypes\AjaxInputSearch\AjaxInputSearch(
     'school',
     '/school/tableHandler/',
-    'name',
+    'nameWithCity',
     'id',
     'School',
     $data['model']?->school?->id ?? null,
-    $data['model']?->school?->name,
+    $data['model']?->school?->getNameWithCity(),
     'Search schools...',
 ))->required('School is required');
 

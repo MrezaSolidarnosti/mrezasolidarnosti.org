@@ -110,24 +110,41 @@ $container->set(ManagerInterface::class, function() use ($container) {
 
     // Set session name via ini_set BEFORE creating SessionConfig
     ini_set('session.name', $sessionName);
-    ini_set('session.gc_maxlifetime', (string)(60*60*24));
+    // How long Redis keeps a session after its last request. Raised below for a logged-in one;
+    // guests stay on a day, so crawlers do not pile up month-long sessions.
+    ini_set('session.gc_maxlifetime', (string) \Solidarity\Core\LoginLifetime::forEntityType(null));
     ini_set('session.save_handler', 'redis');
     ini_set('session.save_path', sprintf('tcp://%s:%s?weight=1&timeout=1', $redisHost, $redisPort));
 
     $appUrl = (string) (\Solidarity\Core\Environment::isBackend()
         ? ($config->adminUrl ?? $config->baseUrl)
         : $config->baseUrl);
+    $cookieLifetime = \Solidarity\Core\LoginLifetime::forCookie(\Solidarity\Core\Environment::isBackend());
     $sessionConfig = new SessionConfig();
     $sessionConfig->setOptions([
-        'remember_me_seconds' => 2592000, //2592000, // 30 * 24 * 60 * 60 = 30 days
+        'remember_me_seconds' => $cookieLifetime,
         'use_cookies'         => true,
-        'cookie_lifetime'     => 30 * 24 * 60 * 60,
+        'cookie_lifetime'     => $cookieLifetime,
         'cookie_httponly'     => true,
         'cookie_samesite'     => 'Lax',
         'cookie_secure'       => str_starts_with($appUrl, 'https://')
     ]);
     $session = new SessionManager($sessionConfig);
     $session->start();
+
+    // Per account type: donors 30 days, delegates 7, staff 24 hours (see LoginLifetime).
+    if (\Solidarity\Core\LoginLifetime::hasExpired($_SESSION, session_id(), time())) {
+        $session->getStorage()->clear();
+        $session->regenerateId();
+    } elseif (!empty($_SESSION['loggedIn'])) {
+        // Session settings cannot change while a session is open, and who is logged in is only
+        // known once it is - hence close, raise the Redis lifetime, reopen. Native calls, not
+        // $session->writeClose(), which would leave the storage read-only.
+        $lifetime = \Solidarity\Core\LoginLifetime::forEntityType($_SESSION['loggedInEntityType'] ?? null);
+        session_write_close();
+        ini_set('session.gc_maxlifetime', (string) $lifetime);
+        session_start();
+    }
 
     return $session;
 });
