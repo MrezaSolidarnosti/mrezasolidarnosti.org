@@ -23,11 +23,11 @@ $comment = (new \Skeletor\Form\InputTypes\TextArea\TextArea('comment', $data['mo
 $schoolSelect = (new \Skeletor\Form\InputTypes\AjaxInputSearch\AjaxInputSearch(
     'school',
     '/school/tableHandler/',
-    'name',
+    'nameWithCity',
     'id',
     'Škola',
     $data['model']?->school?->id ?? null,
-    $data['model']?->school?->name,
+    $data['model']?->school?->getNameWithCity(),
     'Trazi škole...',
     // `d` is SchoolRepository's join on School::$delegates: schools with at least one delegate.
     ['d.id' => 'not_null'],

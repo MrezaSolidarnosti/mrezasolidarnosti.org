@@ -56,6 +56,18 @@ class School
         return false;
     }
 
+    /**
+     * "Name, City" - how a school is labelled in every admin school picker. Many schools
+     * share a name across towns (Osnovna škola "Vuk Karadžić" exists in dozens of places),
+     * so the name alone is not enough to pick the right one.
+     */
+    public function getNameWithCity(): string
+    {
+        $city = $this->city?->name ?? '';
+
+        return $city !== '' ? $this->name . ', ' . $city : $this->name;
+    }
+
     // Several delegates can share a school, all at the same level: the point is to split the
     // work of a big school, not to rank people. Delegate::$schools is the owning side (the
     // delegate form is where assignments are edited), so nothing written here is persisted.
