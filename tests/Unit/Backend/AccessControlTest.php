@@ -206,6 +206,18 @@ final class AccessControlTest extends TestCase
             'pages' => ['/page/view/'],
             'run the allocation cron' => ['/createTransactions'],
             'theme settings' => ['/theme/view/'],
+            // A whole list in one file is personal data in bulk.
+            'export user' => ['/user/export/'],
+            'export donor' => ['/donor/export/'],
+            'export delegate' => ['/delegate/export/'],
+            'export beneficiary' => ['/beneficiary/export/'],
+            'export transaction' => ['/transaction/export/'],
+            'export school' => ['/school/export/'],
+            'export schoolType' => ['/schoolType/export/'],
+            'export city' => ['/city/export/'],
+            'export period' => ['/period/export/'],
+            'export emails' => ['/emails/export/'],
+            'export page' => ['/page/export/'],
         ];
     }
 

@@ -320,6 +320,26 @@ $container->set(\Skeletor\ContentEditor\Contracts\BlockViewInterface::class, fun
 $container->set(\Skeletor\Exporter\Contracts\ExporterFactoryInterface::class, function() use ($container) {
     return new \Skeletor\Exporter\ExporterFactory($container->get(\Skeletor\Translator\Service\Translator::class));
 });
+// The lists an admin can export. Injected as a property because autowiring skips the optional
+// constructor argument it belongs to. Who may export is decided in permissions.php.
+foreach ([
+    \Solidarity\Backend\Controller\UserController::class,
+    \Solidarity\Backend\Controller\DonorController::class,
+    \Solidarity\Backend\Controller\DelegateController::class,
+    \Solidarity\Backend\Controller\BeneficiaryController::class,
+    \Solidarity\Backend\Controller\TransactionController::class,
+    \Solidarity\Backend\Controller\SchoolController::class,
+    \Solidarity\Backend\Controller\SchoolTypeController::class,
+    \Solidarity\Backend\Controller\CityController::class,
+    \Solidarity\Backend\Controller\PeriodController::class,
+    \Solidarity\Backend\Controller\EmailListController::class,
+    \Solidarity\Backend\Controller\PageController::class,
+    \Solidarity\Backend\Controller\PostController::class,
+] as $exportable) {
+    $container->set($exportable, \DI\autowire()->property(
+        'exporterFactory', \DI\get(\Skeletor\Exporter\Contracts\ExporterFactoryInterface::class)
+    ));
+}
 
 $container->set(\Skeletor\User\Repository\UserRepositoryInterface::class, function() use ($container) {
     return $container->get(\Solidarity\User\Repository\UserRepository::class);
