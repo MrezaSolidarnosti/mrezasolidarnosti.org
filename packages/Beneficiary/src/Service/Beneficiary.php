@@ -42,7 +42,8 @@ class Beneficiary extends TableView
         $items = $this->repo->fetchTableData($search, $filter, $offset, $limit, $order, $uncountableFilter, $idsToInclude, $idsToExclude);
         return [
             'entities' => $this->prepareEntities($items['items']),
-            'countColumnData' => $items['countColumnData']
+            'countColumnData' => $items['countColumnData'],
+            'filteredCount' => $items['filteredCount'] ?? null,
         ];
     }
 
