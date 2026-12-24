@@ -519,7 +519,7 @@
             "source": {
                 "type": "git",
                 "url": "https://bitbucket.org/dj_avolak/skeletor",
-                "reference": "e8e9d2613b1f6a0bae9f61e673f78b8d5c20bde8"
+                "reference": "7ed0bbccc9ca7bb8cc903aa08231852f057d81d2"
             },
             "require": {
                 "beberlei/doctrineextensions": "^1",
@@ -543,7 +543,7 @@
                 "nikic/fast-route": "^1",
                 "omnipay/common": "^3.5",
                 "omnipay/stripe": "^3.2",
-                "php": ">=8.4",
+                "php": ">=8.3",
                 "php-di/php-di": "^7",
                 "php-http/httplug": "^2",
                 "phpmailer/phpmailer": "^7",
@@ -615,7 +615,7 @@
             "license": [
                 "MIT"
             ],
-            "time": "2026-10-13T17:26:36+00:00"
+            "time": "2026-12-24T09:30:02+00:00"
         },
         {
             "name": "dj_avolak/skeletor-asset-installer",
