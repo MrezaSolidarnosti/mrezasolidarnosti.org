@@ -11,14 +11,21 @@ every trace of that is gone. The donor lands on the page, picks a project, and p
 
 **Monthly vs one-time is a mode toggle, not two forms.** Both modes post to the same action
 with a different `data-mode`; the toggle carries `data-action`/`data-label` and there is a
-single submit button. The container kept the id `frequencyFields` deliberately — existing
-per-project CSS keys off it.
+single submit button.
+
+**One amount, any number of payment methods.** The form posts `amount`, `currency` and
+`methods[]`; the amount is the donor's TOTAL, never per method. `PaymentMethod::splitSharedAmount()`
+stores it as one row holding the whole amount plus 0-amount rows, all with `sharedAmount = 1`, so
+`SUM(amount)` stays right. Anything computing what is *left* must pool pledged and spent across the
+shared types: the cron, the urgent query, `Statistics::getRemainingPledged()`, the admin preview and
+the `check/*.sql` queries all do. Pledges saved before this have an amount per method
+(`sharedAmount = 0`) and stay separate until the donor saves the form again.
 
 - **Monthly** — saves/updates the donor's `PaymentMethod`s. The cron allocates from them.
 - **One-time** — creates an instruction immediately via `createForDonor()`. Nothing is saved
   to `PaymentMethod`. See the known gap in `operations.md`.
 
-The two modes keep **separate amount state** (`#amountsByMode` in `Form.js`), so switching
+The two modes keep **separate values** (`#valuesByMode` in `Form.js`), so switching
 back and forth doesn't leak a monthly pledge into a one-time donation or vice versa.
 
 ### JS contract (`public/assets/frontend/js/donate/`)
@@ -71,7 +78,7 @@ Three entry points sharing `allocateToBeneficiary()`:
 | Method | Used by |
 |---|---|
 | `createBalancedForDonor($donor, $projects)` | the cron |
-| `createForDonor($donor, $projects, $budgets)` | the one-time frontend path |
+| `createForDonor($donor, $projects, $budgets, $sharedTypes)` | the one-time frontend path |
 | `allocateAmount()` | tests only |
 
 Constraints: `MIN_TRANSACTION_DONATION_AMOUNT = 500`, `PER_PERSON_LIMIT = 30000`,

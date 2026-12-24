@@ -216,4 +216,19 @@ class Donor implements AuthenticatableInterface
         }
         return $methods;
     }
+
+    /**
+     * Payment types whose pledges for this project share one total (PaymentMethod::$sharedAmount).
+     * @return int[]
+     */
+    public function getSharedPaymentTypes(Project $project): array
+    {
+        $types = [];
+        foreach ($this->getPaymentMethodsForProject($project) as $paymentMethod) {
+            if ($paymentMethod->sharedAmount) {
+                $types[$paymentMethod->type] = $paymentMethod->type;
+            }
+        }
+        return array_values($types);
+    }
 }

@@ -46,4 +46,30 @@ final class PaymentMethodTest extends TestCase
         self::assertArrayHasKey(PaymentMethod::CURRENCY_RSD, $currencies);
         self::assertArrayHasKey(PaymentMethod::CURRENCY_EUR, $currencies);
     }
+
+    // ---- one total for several methods ----------------------------------------
+
+    public function testTheWholeTotalSitsOnTheMethodUsingTheEnteredCurrency(): void
+    {
+        self::assertSame(
+            [2 => ['amount' => 0, 'currency' => 2], 1 => ['amount' => 5000, 'currency' => 1]],
+            PaymentMethod::splitSharedAmount(5000, PaymentMethod::CURRENCY_RSD, [2, 1]),
+        );
+        self::assertSame(
+            [1 => ['amount' => 0, 'currency' => 1], 3 => ['amount' => 50, 'currency' => 2], 4 => ['amount' => 0, 'currency' => 2]],
+            PaymentMethod::splitSharedAmount(50, PaymentMethod::CURRENCY_EUR, [1, 3, 4]),
+        );
+    }
+
+    public function testATotalNoChosenMethodUsesIsConvertedWithoutExceedingIt(): void
+    {
+        // 5000 / 117.5 = 42.55: 43 EUR would ask for more than the donor entered.
+        self::assertSame(42, PaymentMethod::splitSharedAmount(5000, PaymentMethod::CURRENCY_RSD, [2])[2]['amount']);
+        self::assertSame(1175, PaymentMethod::splitSharedAmount(10, PaymentMethod::CURRENCY_EUR, [1])[1]['amount']);
+    }
+
+    public function testNoMethodsMeansNoRows(): void
+    {
+        self::assertSame([], PaymentMethod::splitSharedAmount(0, 0, []));
+    }
 }

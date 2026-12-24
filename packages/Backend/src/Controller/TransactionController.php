@@ -361,6 +361,22 @@ class TransactionController extends AjaxCrudController
                         ? $donorPM->amount
                         : \Solidarity\Transaction\Entity\Transaction::eurToRsd($donorPM->amount);
                     $donatedSoFar = $this->service->getPaidSumAmountForDonorPerProject($donor, $project, $paymentType);
+                    $sharedTypes = $donor->getSharedPaymentTypes($project);
+                    if (in_array($paymentType, $sharedTypes, true)) {
+                        // One total for several methods: add up what the others hold and spent.
+                        $pledgedRsd = 0;
+                        $donatedSoFar = 0;
+                        foreach ($donor->getPaymentMethodsForProject($project) as $pm) {
+                            if (in_array($pm->type, $sharedTypes, true)) {
+                                $pledgedRsd += $pm->type === \Solidarity\Beneficiary\Entity\PaymentMethod::TYPE_BANK_TRANSFER
+                                    ? $pm->amount
+                                    : \Solidarity\Transaction\Entity\Transaction::eurToRsd($pm->amount);
+                            }
+                        }
+                        foreach ($sharedTypes as $type) {
+                            $donatedSoFar += $this->service->getPaidSumAmountForDonorPerProject($donor, $project, $type);
+                        }
+                    }
                     $donorLeftover = max(0, $pledgedRsd - $donatedSoFar);
 
                     // Beneficiary leftover: period allocation minus already received

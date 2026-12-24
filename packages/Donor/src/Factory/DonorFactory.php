@@ -72,6 +72,7 @@ class DonorFactory extends AbstractFactory
             $pm->monthly = (int) $row['monthly'];
             $pm->amount = (int) $row['amount'];
             $pm->currency = (int) $row['currency'];
+            $pm->sharedAmount = (int) ($row['sharedAmount'] ?? 0);
             $em->persist($pm);
         }
         $em->flush();

@@ -9,6 +9,8 @@ use Skeletor\Core\Action\Web\Html;
 use Solidarity\Delegate\Entity\Delegate;
 use Solidarity\Donor\Entity\Donor;
 use Solidarity\Donor\Repository\DonorRepository;
+use Solidarity\EmailList\Repository\EmailOptOutRepository;
+use Solidarity\EmailList\Service\UnsubscribeLink;
 use Solidarity\Mailer\Service\Mailer;
 
 /**
@@ -16,7 +18,9 @@ use Solidarity\Mailer\Service\Mailer;
  *
  * Who receives it is DonorRepository::getBroadcastRecipients() — everyone except DELETED and
  * PROBLEM accounts. That is deliberately wider than the allocation pool: a donor we have
- * stopped issuing instructions to is still someone we talk to.
+ * stopped issuing instructions to is still someone we talk to. Addresses that opted out
+ * (email_opt_out) are taken off afterwards, for every subclass too; a test= copy ignores
+ * that list. Without unsubscribe.secret nothing is sent, because the link could not be built.
  *
  * One address at a time, and a failure is counted, not thrown: a bounce or a MailerSend
  * hiccup on donor 300 must not stop donors 301+ from getting the mail, and the summary at the
@@ -43,6 +47,8 @@ class MailDonors extends Html
         Engine $template,
         protected DonorRepository $donors,
         protected Mailer $mailer,
+        private EmailOptOutRepository $optOuts,
+        private UnsubscribeLink $unsubscribeLink,
     ) {
         parent::__construct($logger, $config, $template);
     }
@@ -62,6 +68,12 @@ class MailDonors extends Html
             }
         }
 
+        // Checked up front: otherwise every single recipient would fail one by one.
+        if (($run || $testAddress !== null) && !$this->unsubscribeLink->isConfigured()) {
+            echo 'Nothing sent: set unsubscribe.secret (32+ characters) in config-local.php first.' . PHP_EOL;
+            return $response;
+        }
+
         if ($testAddress !== null) {
             if (!filter_var($testAddress, FILTER_VALIDATE_EMAIL)) {
                 echo sprintf('"%s" is not an email address.', $testAddress) . PHP_EOL;
@@ -79,10 +91,11 @@ class MailDonors extends Html
             return $response;
         }
 
-        $recipients = $this->recipients();
+        $everyone = $this->recipients();
+        $recipients = $this->optOuts->withoutOptedOut($everyone);
         echo sprintf(
-            '=== MAIL DONORS %s — %s === %d recipient(s)',
-            $dry ? 'DRY-RUN' : 'RUN', date('Y-m-d H:i:s'), count($recipients)
+            '=== MAIL DONORS %s — %s === %d recipient(s), %d skipped (unsubscribed)',
+            $dry ? 'DRY-RUN' : 'RUN', date('Y-m-d H:i:s'), count($recipients), count($everyone) - count($recipients)
         ) . PHP_EOL;
 
         $sent = 0;
@@ -120,7 +133,7 @@ class MailDonors extends Html
     }
 
     /**
-     * Who gets the mail. Subclasses may widen it.
+     * Who gets the mail, before opt-outs are removed. Subclasses may widen it.
      *
      * @return list<Donor|Delegate>
      */

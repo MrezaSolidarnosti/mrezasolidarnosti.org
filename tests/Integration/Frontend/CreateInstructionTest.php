@@ -70,7 +70,7 @@ final class CreateInstructionTest extends FrontendActionTestCase
         // to submit and says nothing.
         $donor = $this->donorWhoCanGive();
 
-        $response = $this->action($donor)($this->post(['project' => 1, 'payment' => []]), $this->emptyResponse());
+        $response = $this->action($donor)($this->post(['project' => 1, 'amount' => '', 'currency' => 1, 'methods' => [self::BANK]]), $this->emptyResponse());
 
         self::assertSame(400, $response->getStatusCode());
         self::assertFalse($this->decode($response)['success']);
@@ -84,7 +84,7 @@ final class CreateInstructionTest extends FrontendActionTestCase
         $donor = $this->donorWhoCanGive();
 
         $success = $this->action($donor)($this->post($this->submission(5000)), $this->emptyResponse());
-        $failure = $this->action($donor)($this->post(['project' => 1, 'payment' => []]), $this->emptyResponse());
+        $failure = $this->action($donor)($this->post(['project' => 1, 'amount' => '', 'currency' => 1, 'methods' => [self::BANK]]), $this->emptyResponse());
 
         self::assertNotEmpty($this->decode($success)['data']['token']);
         self::assertNotEmpty($this->decode($failure)['data']['token']);
@@ -139,7 +139,9 @@ final class CreateInstructionTest extends FrontendActionTestCase
     {
         return [
             'project' => 1,
-            'payment' => [self::BANK => ['value' => $amount, 'currency' => 1]],
+            'amount' => $amount,
+            'currency' => 1,
+            'methods' => [self::BANK],
         ];
     }
 

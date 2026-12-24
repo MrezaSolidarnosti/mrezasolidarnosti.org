@@ -22,6 +22,16 @@ class EmailListRepository extends TableViewRepository
         return $this->entityManager->getRepository(EmailList::class)->findOneBy(['email' => $email]);
     }
 
+    public function deleteByEmail(string $email): void
+    {
+        $this->entityManager->createQueryBuilder()
+            ->delete(EmailList::class, 'e')
+            ->where('e.email = :email')
+            ->setParameter('email', $email)
+            ->getQuery()
+            ->execute();
+    }
+
     public function getSearchableColumns(): array
     {
         return ['a.email'];

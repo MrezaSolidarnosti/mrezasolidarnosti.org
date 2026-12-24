@@ -254,6 +254,7 @@ class DonorRepository extends TableViewRepository implements LoginRepositoryInte
                 $paymentMethod->type = (int) $type;
                 $paymentMethod->amount = $payment['amount'];
                 $paymentMethod->currency = $payment['currency'];
+                $paymentMethod->sharedAmount = (int) ($data['sharedAmount'] ?? 0);
                 // This endpoint only ever saves the standing monthly pledge — the one-time
                 // action creates instructions directly and does not come through here.
                 $paymentMethod->monthly = 1;

@@ -165,9 +165,11 @@ class Donor extends TableView
             // Payment methods display
             $methods = '';
             foreach ($donor->paymentMethods as $pm) {
+                // A shared pledge keeps its total on one row; "0 EUR" on the others misleads.
                 $methods .= PaymentMethod::getHrType($pm->type) . ' - '
-                    . number_format($pm->amount, 0, '.', ',') . ' '
-                    . PaymentMethod::getCurrency($pm->currency)
+                    . ($pm->sharedAmount && !$pm->amount
+                        ? 'zajednički iznos'
+                        : number_format($pm->amount, 0, '.', ',') . ' ' . PaymentMethod::getCurrency($pm->currency))
                     . '<br>';
             }
 
@@ -291,6 +293,11 @@ class Donor extends TableView
         if (!$this->donorDonationDataValidator->isValid($filteredData)) {
             throw new ValidatorException();
         }
+        // One total for all the chosen methods, stored so that they share a single budget.
+        $filteredData['paymentData'] = PaymentMethod::splitSharedAmount(
+            (int) $filteredData['amount'], (int) $filteredData['currency'], $filteredData['methods']
+        );
+        $filteredData['sharedAmount'] = count($filteredData['paymentData']) > 1 ? 1 : 0;
         $this->repo->updateDonationData($filteredData);
     }
 
@@ -371,16 +378,13 @@ class Donor extends TableView
             ? $this->project->getEntities()
             : array_values(array_filter([$this->project->getById($filteredData['project'])]));
 
-        // Per-payment-type budget in RSD (convert the EUR entries to RSD).
-        $budgets = [];
-        foreach ($filteredData['paymentData'] as $type => $payment) {
-            $rsd = (int) $payment['currency'] === PaymentMethod::CURRENCY_EUR
-                ? Transaction::eurToRsd((int) $payment['amount'])
-                : (int) $payment['amount'];
-            $budgets[(int) $type] = ($budgets[(int) $type] ?? 0) + $rsd;
-        }
+        // One total in RSD, offered to every chosen payment type and shared between them.
+        $totalRsd = $filteredData['currency'] === PaymentMethod::CURRENCY_EUR
+            ? Transaction::eurToRsd((int) $filteredData['amount'])
+            : (int) $filteredData['amount'];
+        $budgets = array_fill_keys($filteredData['methods'], $totalRsd);
 
-        $allocated = $this->transaction->createForDonor($donor, $projects, $budgets);
+        $allocated = $this->transaction->createForDonor($donor, $projects, $budgets, $filteredData['methods']);
         if ($allocated === 0) {
             $types = array_keys($budgets);
             // Each rung isolates exactly one variable, so the message names the real blocker.

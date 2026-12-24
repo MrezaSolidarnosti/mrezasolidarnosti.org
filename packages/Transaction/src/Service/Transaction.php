@@ -315,11 +315,12 @@ class Transaction extends TableView
      *
      * @param Project[] $projects donor-selected projects
      * @param array<int,int> $budgets RSD available per payment type ([type => rsd])
+     * @param int[] $sharedTypes types whose budget is one and the same total
      * @return int total RSD allocated
      */
-    public function createForDonor(Donor $donor, array $projects, array $budgets): int
+    public function createForDonor(Donor $donor, array $projects, array $budgets, array $sharedTypes = []): int
     {
-        $minSlice = array_sum($budgets) > 100000 ? 10000 : self::MIN_TRANSACTION_DONATION_AMOUNT;
+        $minSlice = self::availableBudget($budgets, $sharedTypes) > 100000 ? 10000 : self::MIN_TRANSACTION_DONATION_AMOUNT;
         $budgets = array_filter($budgets, static fn($rsd) => $rsd >= $minSlice);
         if (!$budgets || !$projects) {
             return 0;
@@ -344,7 +345,7 @@ class Transaction extends TableView
 
         $totalAllocated = 0;
 
-        while ($queues && array_sum($budgets) >= $minSlice) {
+        while ($queues && self::availableBudget($budgets, $sharedTypes) >= $minSlice) {
             $allocatedThisPass = false;
 
             foreach (array_keys($queues) as $qi) {
@@ -363,7 +364,7 @@ class Transaction extends TableView
                 }
 
                 if ($result['amount'] > 0) {
-                    $budgets[$result['type']] -= $result['amount']; // spend from the type actually used
+                    $budgets = self::spend($budgets, $result['type'], $result['amount'], $sharedTypes);
                     $totalAllocated += $result['amount'];
                     $allocatedThisPass = true;
                 }
@@ -399,6 +400,12 @@ class Transaction extends TableView
         $tracks = [];
         foreach ($projects as $project) {
             $budgets = [];
+            // Types whose pledges share one total: pledged and spent are pooled across them.
+            $sharedTypes = $donor->getSharedPaymentTypes($project);
+            $sharedRemaining = 0;
+            foreach ($sharedTypes as $type) {
+                $sharedRemaining -= $this->repo->getPaidSumAmountForDonorPerProject($donor, $project, $type);
+            }
             foreach ($donor->getPaymentMethodsForProject($project) as $pm) {
                 // Two kinds of pledge reach the cron, and nothing else does.
                 //
@@ -421,10 +428,17 @@ class Transaction extends TableView
                 $pledgedRsd = $pm->type === PaymentMethod::TYPE_BANK_TRANSFER
                     ? $pm->amount
                     : TransactionEntity::eurToRsd($pm->amount);
+                if (in_array($pm->type, $sharedTypes, true)) {
+                    $sharedRemaining += $pledgedRsd;
+                    continue;
+                }
                 $remaining = $pledgedRsd - $this->repo->getPaidSumAmountForDonorPerProject($donor, $project, $pm->type);
                 if ($remaining >= self::MIN_TRANSACTION_DONATION_AMOUNT) {
                     $budgets[$pm->type] = ($budgets[$pm->type] ?? 0) + $remaining;
                 }
+            }
+            if ($sharedRemaining >= self::MIN_TRANSACTION_DONATION_AMOUNT) {
+                $budgets += array_fill_keys($sharedTypes, $sharedRemaining);
             }
             if (!$budgets) {
                 continue;
@@ -443,9 +457,10 @@ class Transaction extends TableView
                 continue;
             }
 
-            $minSlice = array_sum($budgets) > 100000 ? 10000 : self::MIN_TRANSACTION_DONATION_AMOUNT;
+            $minSlice = self::availableBudget($budgets, $sharedTypes) > 100000 ? 10000 : self::MIN_TRANSACTION_DONATION_AMOUNT;
             $tracks[] = [
                 'project' => $project, 'budgets' => $budgets, 'candidates' => $candidates, 'cursor' => 0, 'minSlice' => $minSlice,
+                'sharedTypes' => $sharedTypes,
             ];
         }
 
@@ -469,7 +484,9 @@ class Transaction extends TableView
                 }
 
                 if ($result['amount'] > 0) {
-                    $tracks[$ti]['budgets'][$result['type']] -= $result['amount'];
+                    $tracks[$ti]['budgets'] = self::spend(
+                        $tracks[$ti]['budgets'], $result['type'], $result['amount'], $tracks[$ti]['sharedTypes']
+                    );
                     $totalAllocated += $result['amount'];
                     $allocatedThisPass = true;
                 }
@@ -493,6 +510,38 @@ class Transaction extends TableView
         }
 
         return $totalAllocated;
+    }
+
+    /**
+     * Money left across all types. Types that share a total each hold the whole of it, so it
+     * is counted once.
+     *
+     * @param array<int,int> $budgets RSD keyed by payment type
+     * @param int[] $sharedTypes
+     */
+    private static function availableBudget(array $budgets, array $sharedTypes): int
+    {
+        $shared = array_intersect_key($budgets, array_flip($sharedTypes));
+
+        return array_sum(array_diff_key($budgets, $shared)) + ($shared ? max($shared) : 0);
+    }
+
+    /**
+     * Take an allocation off the type used, and off every type sharing its total.
+     *
+     * @param array<int,int> $budgets RSD keyed by payment type
+     * @param int[] $sharedTypes
+     * @return array<int,int>
+     */
+    private static function spend(array $budgets, int $type, int $amount, array $sharedTypes): array
+    {
+        foreach (in_array($type, $sharedTypes, true) ? $sharedTypes : [$type] as $affected) {
+            if (isset($budgets[$affected])) {
+                $budgets[$affected] -= $amount;
+            }
+        }
+
+        return $budgets;
     }
 
     /**

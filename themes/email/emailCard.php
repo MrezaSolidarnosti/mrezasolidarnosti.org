@@ -45,6 +45,7 @@ $headerLogo = $headerLogo ?? 'logoEmail.jpg';
                         <a href="https://mrezasolidarnosti.org" target="_blank" style="color: #505050;">mrezasolidarnosti.org</a>
                         <?php // PNG rendered from logoIcon.svg at 3x (96px shown at 32): mail clients drop SVG. ?>
                         <img src="<?=$baseUrl?>/assets/frontend/images/logoIconEmail.png" alt="" width="32" height="32" style="width: 32px; height: 32px; display: block; margin: 16px auto 0 auto; border: 0;">
+                        <?php $this->insert('emailTheme::unsubscribe', ['data' => $data]) ?>
                     </td>
                 </tr>
             </table>

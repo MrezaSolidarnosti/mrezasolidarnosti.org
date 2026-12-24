@@ -3054,14 +3054,16 @@ strong {
 }
 
 .baricNoticeDialog {
-  width: 560px;
+  --baricDialogInk: #111111;
+  --baricDialogText: #5F6368;
+  width: 520px;
   max-width: calc(100% - 2.5rem);
   margin: auto;
   padding: 2.5rem;
   border: none;
   border-radius: 20px;
   background: white;
-  color: var(--colorDarkBlue);
+  color: var(--baricDialogText);
 }
 @media (max-width: 600px) {
   .baricNoticeDialog {
@@ -3069,29 +3071,36 @@ strong {
   }
 }
 .baricNoticeDialog::backdrop {
-  background: rgba(0, 0, 0, 0.5);
+  background: rgba(17, 19, 28, 0.85);
 }
 .baricNoticeDialog h2 {
   font-size: 1.5rem;
   font-weight: 600;
   line-height: 1.2;
-  color: var(--colorDarkBlue);
+  font-weight: 700;
+  color: var(--baricDialogInk);
 }
 .baricNoticeDialog > p {
   font-size: 1rem;
   font-weight: 400;
   line-height: 1.4;
-  color: var(--colorDarkBlue);
-  margin-top: 1rem;
+  color: var(--baricDialogText);
+  line-height: 1.5;
+  margin-top: 1.5rem;
 }
 .baricNoticeDialog h3 {
   font-size: 0.875rem;
   font-weight: 600;
   line-height: 1.4;
-  color: var(--colorDarkBlue);
+  font-weight: 700;
+  color: var(--baricDialogInk);
   text-transform: uppercase;
-  letter-spacing: 0.04em;
-  margin-top: 2rem;
+  letter-spacing: 0.06em;
+  margin-top: 1.5rem;
+}
+.baricNoticeDialog strong {
+  font-weight: 600;
+  color: var(--baricDialogInk);
 }
 
 .baricNoticeChecks {
@@ -3100,7 +3109,7 @@ strong {
   padding-left: 0;
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;
+  gap: 0.5rem;
 }
 .baricNoticeChecks li {
   display: flex;
@@ -3109,20 +3118,20 @@ strong {
   font-size: 1rem;
   font-weight: 400;
   line-height: 1.4;
-  color: var(--colorDarkBlue);
+  color: var(--baricDialogText);
   line-height: 1.5;
 }
 .baricNoticeChecks svg {
   flex-shrink: 0;
   margin-top: 0.25rem;
-  color: var(--colorGrassGreen);
+  color: #15803D;
 }
 
 .baricNoticeSteps {
   margin-top: 0.75rem;
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;
+  gap: 0.5rem;
   counter-reset: baricStep;
   list-style: none;
   padding-left: 0;
@@ -3134,7 +3143,7 @@ strong {
   font-size: 1rem;
   font-weight: 400;
   line-height: 1.4;
-  color: var(--colorDarkBlue);
+  color: var(--baricDialogText);
   line-height: 1.5;
   counter-increment: baricStep;
 }
@@ -3148,7 +3157,7 @@ strong {
   height: 22px;
   margin-top: 0.1rem;
   border-radius: 50%;
-  background: var(--colorDarkBlue);
+  background: var(--baricDialogInk);
   color: white;
   font-size: 0.75rem;
   font-weight: 600;
@@ -3156,7 +3165,7 @@ strong {
 
 .baricNoticeDialogActions {
   display: flex;
-  gap: 1rem;
+  gap: 0.75rem;
   margin-top: 2rem;
 }
 .baricNoticeDialogActions .buttonPrimary {
@@ -3231,6 +3240,10 @@ strong {
   margin-left: auto;
   margin-right: auto;
 }
+.baricNoticeDialogActions .buttonSecondary:not(:hover) {
+  color: var(--baricDialogInk);
+  border-color: #D5D7DE;
+}
 .baricNoticeDialogActions a, .baricNoticeDialogActions button {
   flex: 1;
   text-align: center;
@@ -3249,8 +3262,8 @@ strong {
 .baricHero {
   max-width: 1312px;
   margin: 1.5rem auto;
-  padding: 2.5rem;
-  border-radius: 24px;
+  padding: 3.5rem;
+  border-radius: 28px;
   background: var(--colorDarkBlue);
   color: white;
 }
@@ -3262,6 +3275,7 @@ strong {
 @media (max-width: 1080px) {
   .baricHero {
     margin: 1.5rem 1.25rem;
+    padding: 2.5rem;
   }
 }
 @media (max-width: 600px) {
@@ -3318,8 +3332,15 @@ strong {
   font-size: 1rem;
   font-weight: 400;
   line-height: 1.4;
-  line-height: 1.6;
-  max-width: 620px;
+  font-size: 1.1875rem;
+  line-height: 1.5;
+  max-width: 735px;
+  color: rgba(255, 255, 255, 0.8);
+}
+@media (max-width: 600px) {
+  .baricHeroIntro p {
+    font-size: 1rem;
+  }
 }
 
 .baricHeroDonate {
@@ -3337,6 +3358,9 @@ strong {
   padding: 12px 16px;
   border-radius: 6px;
   flex-shrink: 0;
+  padding: 14px 26px;
+  border-radius: 8px;
+  font-size: 1.0625rem;
   background: var(--colorGreen);
   color: var(--colorDarkBlue);
   border: 1px solid var(--colorGreen);
@@ -3351,17 +3375,18 @@ strong {
   font-size: 0.875rem;
   font-weight: 600;
   line-height: 1.4;
+  font-size: 0.9375rem;
   color: var(--colorGreen);
   text-transform: uppercase;
   letter-spacing: 0.08em;
-  margin-top: 2rem;
+  margin-top: 2.5rem;
 }
 
 .baricHeroGroups,
 .baricHeroNotes {
   display: grid;
-  gap: 1rem;
-  margin-top: 0.75rem;
+  gap: 1.25rem;
+  margin-top: 1.25rem;
   list-style: none;
   padding-left: 0;
 }
@@ -3370,13 +3395,14 @@ strong {
   font-size: 1rem;
   font-weight: 700;
   line-height: 1.4;
+  font-size: 1.25rem;
 }
 .baricHeroGroups p,
 .baricHeroNotes p {
-  font-size: 0.75rem;
+  font-size: 1rem;
   font-weight: 400;
   line-height: 1.4;
-  line-height: 1.6;
+  line-height: 1.5;
   margin-top: 0.5rem;
 }
 
@@ -3389,29 +3415,41 @@ strong {
   }
 }
 .baricHeroGroups li {
-  padding: 1.25rem;
+  padding: 1.75rem;
   border-radius: 16px;
   background: white;
   color: var(--colorDarkBlue);
 }
+@media (max-width: 600px) {
+  .baricHeroGroups li {
+    padding: 1.25rem;
+  }
+}
 .baricHeroGroups h4 {
-  margin-top: 1rem;
+  margin-top: 0.5rem;
+}
+.baricHeroGroups p {
+  color: #5E5A85;
 }
 
 .baricHeroIcon {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 36px;
-  height: 36px;
-  border-radius: 10px;
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
   background: var(--colorGreen);
   color: var(--colorDarkBlue);
+}
+.baricHeroIcon svg {
+  width: 28px;
+  height: 28px;
 }
 
 .baricHeroNotes {
   grid-template-columns: repeat(2, 1fr);
-  margin-top: 1rem;
+  margin-top: 2.5rem;
 }
 @media (max-width: 768px) {
   .baricHeroNotes {
@@ -3419,21 +3457,29 @@ strong {
   }
 }
 .baricHeroNotes li {
-  padding: 1.25rem;
+  padding: 1.75rem;
   border-radius: 16px;
-  border: 1px solid rgba(255, 255, 255, 0.25);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+@media (max-width: 600px) {
+  .baricHeroNotes li {
+    padding: 1.25rem;
+  }
+}
+.baricHeroNotes p {
+  color: rgba(255, 255, 255, 0.75);
 }
 
 .baricHeroLetter {
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  margin-top: 1.75rem;
+  margin-top: 2.5rem;
   color: var(--colorGreen);
-  text-decoration: underline;
   font-size: 1rem;
   font-weight: 600;
   line-height: 1.4;
+  font-size: 1.0625rem;
   transition: 0.3s ease color;
 }
 .baricHeroLetter:hover {
@@ -5282,85 +5328,26 @@ main:has(#donationForm.active) {
     padding-top: 0;
   }
 }
-#donationForm.education #donationFormFields {
-  background: var(--colorBlue);
+#donationForm.education {
+  --projectColor: var(--colorBlue);
+  --projectTextColor: white;
 }
 #donationForm.education #donationFormLogo * {
   fill: var(--colorBlue);
 }
-#donationForm.education .currency.active {
-  background: var(--colorBlue);
-  color: white !important;
-}
-#donationForm.education #frequencyFields .trigger {
-  padding: 1.5rem;
-  border-radius: 8px;
-  color: var(--colorBlue);
-}
-#donationForm.education #frequencyFields .trigger.active {
-  background: Var(--colorBlue);
-  color: white !important;
-}
-#donationForm.education #paymentMethodFields .trigger:hover {
-  background: var(--colorBlue) !important;
-  color: white !important;
-}
-#donationForm.education #paymentMethodFields .trigger.active {
-  background: var(--colorBlue) !important;
-  color: white !important;
-}
-#donationForm.repression #donationFormFields {
-  background: var(--colorGreen);
+#donationForm.repression {
+  --projectColor: var(--colorGreen);
+  --projectTextColor: var(--colorDarkBlue);
 }
 #donationForm.repression #donationFormLogo * {
   fill: #2B6F0A;
 }
-#donationForm.repression .currency.active {
-  background: var(--colorGreen);
-  color: white !important;
-}
-#donationForm.repression #frequencyFields .trigger {
-  padding: 1.5rem;
-  border-radius: 8px;
-}
-#donationForm.repression #frequencyFields .trigger.active {
-  background: var(--colorGreen);
-  color: var(--colorDarkBlue);
-  border: 1px solid var(--colorGreen) !important;
-}
-#donationForm.repression #paymentMethodFields .trigger:hover {
-  background: var(--colorGreen) !important;
-}
-#donationForm.repression #paymentMethodFields .trigger.active {
-  background: var(--colorGreen) !important;
-  border: 1px solid var(--colorGreen) !important;
-}
-#donationForm.allProjects #donationFormFields {
-  background: var(--colorDarkBlue);
+#donationForm.allProjects {
+  --projectColor: var(--colorDarkBlue);
+  --projectTextColor: white;
 }
 #donationForm.allProjects #donationFormLogo * {
   fill: var(--colorDarkBlue);
-}
-#donationForm.allProjects .currency.active {
-  background: var(--colorDarkBlue);
-  color: white !important;
-}
-#donationForm.allProjects #frequencyFields .trigger {
-  padding: 1.5rem;
-  border-radius: 8px;
-  color: var(--colorDarkBlue);
-}
-#donationForm.allProjects #frequencyFields .trigger.active {
-  background: Var(--colorDarkBlue);
-  color: white !important;
-}
-#donationForm.allProjects #paymentMethodFields .trigger:hover {
-  background: var(--colorDarkBlue) !important;
-  color: white !important;
-}
-#donationForm.allProjects #paymentMethodFields .trigger.active {
-  background: var(--colorDarkBlue) !important;
-  color: white !important;
 }
 #donationForm.active {
   display: block;
@@ -5439,184 +5426,247 @@ main:has(#donationForm.active) {
 #donationForm #donationFormInner #donationFormFields {
   margin-top: 3rem;
   padding: 2rem;
+  background: var(--projectColor);
   border-radius: 10px;
   display: flex;
   flex-direction: column;
   gap: 1rem;
-}
-#donationForm #donationFormInner #donationFormFields .formFields {
-  background: white;
-  padding: 1.5rem;
-  border-radius: 10px;
-}
-#donationForm #donationFormInner #donationFormFields .formFields h3 {
-  font-size: 1rem;
-  font-weight: 700;
-  line-height: 1.4;
-  color: var(--colorDarkBlue);
-}
-#donationForm #donationFormInner #donationFormFields .formFields .info {
-  display: block;
-  font-size: 0.75rem;
-  font-weight: 400;
-  line-height: 1.4;
-  color: var(--colorDarkBlue);
-}
-#donationForm #donationFormInner #donationFormFields .formFields .info.withIcon {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
 }
 @media (max-width: 768px) {
-  #donationForm #donationFormInner #donationFormFields .formFields .info.withIcon {
-    align-items: flex-start;
+  #donationForm #donationFormInner #donationFormFields {
+    padding: 1rem;
   }
-}
-#donationForm #donationFormInner #donationFormFields .formFields .info.withIcon svg {
-  flex: 0 0 auto;
-}
-#donationForm #donationFormInner #donationFormFields .formFields .info.withIcon .infoText {
-  flex: 1;
-}
-#donationForm #donationFormInner #donationFormFields #frequencyFields .inputs {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 1rem;
-  margin-top: 1.5rem;
-  margin-bottom: 1.5rem;
-}
-@media (max-width: 960px) {
-  #donationForm #donationFormInner #donationFormFields #frequencyFields .inputs {
-    grid-template-columns: 1fr;
-  }
-}
-#donationForm #donationFormInner #donationFormFields #frequencyFields .inputs .trigger {
-  opacity: 40%;
-  cursor: pointer;
-  transition: 0.3s ease all;
-  border: 1px solid var(--colorBlue);
-  color: var(--colorDarkBlue);
-  font-weight: 600;
-}
-#donationForm #donationFormInner #donationFormFields #frequencyFields .inputs .trigger:hover {
-  opacity: 100%;
-}
-#donationForm #donationFormInner #donationFormFields #frequencyFields .inputs .trigger.active {
-  opacity: 100%;
-}
-#donationForm #donationFormInner #donationFormFields #paymentMethodFields input[type=checkbox] {
-  display: none;
-}
-#donationForm #donationFormInner #donationFormFields #paymentMethodFields .inputs {
-  display: grid;
-  grid-template-columns: 1fr 1fr 1fr 1fr;
-  gap: 1rem;
-}
-@media (max-width: 960px) {
-  #donationForm #donationFormInner #donationFormFields #paymentMethodFields .inputs {
-    grid-template-columns: 1fr;
-  }
-}
-#donationForm #donationFormInner #donationFormFields #paymentMethodFields .triggerContainer {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-}
-#donationForm #donationFormInner #donationFormFields #paymentMethodFields .triggerContainer > span {
-  font-size: 0.75rem;
-  font-weight: 400;
-  line-height: 1.4;
-  color: var(--colorDarkBlue);
-}
-#donationForm #donationFormInner #donationFormFields #paymentMethodFields .info {
-  margin-top: 1rem;
-  margin-bottom: 1rem;
-  display: block;
-}
-#donationForm #donationFormInner #donationFormFields #paymentMethodFields .trigger {
-  height: 75px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 1.5rem;
-  background: white;
-  border: 1px solid var(--colorDarkBlue);
-  border-radius: 8px;
-  color: var(--colorDarkBlue);
-  transition: 0.3s ease all;
-  cursor: pointer;
-  font-weight: 600;
-}
-#donationForm #donationFormInner #donationFormFields .paymentInputContainer .inputs {
-  display: flex;
-  gap: 1rem;
-  margin-top: 1rem;
-  margin-bottom: 1rem;
-}
-@media (max-width: 960px) {
-  #donationForm #donationFormInner #donationFormFields .paymentInputContainer .inputs {
-    flex-direction: column;
-  }
-}
-#donationForm #donationFormInner #donationFormFields .paymentInputContainer .inputs input[type=number] {
-  padding: 1rem 1.5rem;
-  border: 1px solid var(--colorDarkBlue);
-  border-radius: 8px;
-  color: var(--colorDarkBlue);
-  flex: 1;
-  outline: none;
-  font-size: 1.5rem;
-  font-weight: 600;
-  line-height: 1.2;
-  font-weight: bold;
-}
-#donationForm #donationFormInner #donationFormFields .paymentInputContainer .inputs input[type=number]::placeholder {
-  color: Var(--colorDarkBlue);
-  opacity: 50%;
-  font-weight: normal;
-  font-size: 1rem;
-  font-weight: 700;
-  line-height: 1.4;
-}
-#donationForm #donationFormInner #donationFormFields .paymentInputContainer .inputs input[type=radio] {
-  display: none;
-}
-#donationForm #donationFormInner #donationFormFields .paymentInputContainer .inputs .currencies {
-  display: flex;
-  gap: 1rem;
-}
-#donationForm #donationFormInner #donationFormFields .paymentInputContainer .inputs .currencies .currency {
-  padding: 1rem 2rem;
-  border: 1px solid var(--colorDarkBlue);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 1rem;
-  font-weight: 600;
-  line-height: 1.4;
-  font-weight: 600;
-  border-radius: 10px;
-  cursor: pointer;
-  color: var(--colorDarkBlue);
-  transition: 0.3s ease all;
-}
-#donationForm #donationFormInner #donationFormFields .paymentInputContainer .inputs .currencies .currency.active {
-  border: 1px solid transparent;
 }
 #donationForm #donationFormInner #donationFormActions {
   display: flex;
   gap: 1rem;
-  margin-top: 3rem;
+  margin-top: 2rem;
 }
 #donationForm #donationFormInner #donationFormActions a {
   padding-top: 0.5rem;
   padding-bottom: 0.5rem;
 }
-
-.wuImg {
-  width: 122px;
-  height: 30px;
-  object-fit: contain;
+#donationForm .donationCard {
+  background: white;
+  padding: 1.5rem;
+  border-radius: 10px;
+}
+#donationForm .donationCard fieldset {
+  margin: 0;
+  padding: 0;
+  border: none;
+  min-width: 0;
+}
+#donationForm .donationCard legend, #donationForm .donationCard .donationLabel {
+  display: block;
+  padding: 0;
+  font-size: 1.125rem;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--colorDarkBlue);
+}
+#donationForm .donationCard .donationLabel {
+  margin-top: 1rem;
+}
+#donationForm .modeOptions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
+  gap: 1rem;
+  margin-top: 1rem;
+}
+#donationForm .modeOption, #donationForm .methodOption, #donationForm .currencySwitch label {
+  position: relative;
+  cursor: pointer;
+}
+#donationForm .modeOption input, #donationForm .methodOption input, #donationForm .currencySwitch input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+#donationForm .modeOption span {
+  display: block;
+  padding: 1.25rem 1.5rem;
+  border: 2px solid #CFCBEA;
+  border-radius: 6px;
+  font-size: 1.125rem;
+  font-weight: 600;
+  line-height: 1.4;
+  color: #5E5A85;
+  transition: 0.3s ease all;
+}
+#donationForm .modeOption:hover span {
+  border-color: var(--projectColor);
+}
+#donationForm .modeOption input:checked + span {
+  background: var(--projectColor);
+  border-color: var(--projectColor);
+  color: var(--projectTextColor);
+}
+#donationForm .amountField {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 0.75rem;
+  padding: 0.5rem 0.625rem 0.5rem 1.25rem;
+  border: 2px solid #CFCBEA;
+  border-radius: 8px;
+}
+#donationForm .amountField:focus-within {
+  border-color: var(--projectColor);
+}
+#donationForm .amountField input[type=number] {
+  flex: 1;
+  min-width: 0;
+  padding: 0.375rem 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  font-family: inherit;
+  font-size: 1.125rem;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--colorDarkBlue);
+  appearance: textfield;
+}
+#donationForm .amountField input[type=number]::-webkit-inner-spin-button {
+  appearance: none;
+  margin: 0;
+}
+#donationForm .amountField input[type=number]::placeholder {
+  color: #5E5A85;
+  opacity: 1;
+  font-weight: 400;
+}
+#donationForm .currencySwitch {
+  display: flex;
+  flex: 0 0 auto;
+  padding: 0.25rem;
+  border-radius: 6px;
+  background: var(--colorBackgroundGray);
+}
+#donationForm .currencySwitch span {
+  display: block;
+  padding: 0.25rem 0.75rem;
+  border-radius: 4px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.5;
+  color: #5E5A85;
+  transition: 0.3s ease all;
+}
+#donationForm .currencySwitch input:checked + span {
+  background: var(--colorDarkBlue);
+  color: white;
+}
+#donationForm .donationHint {
+  margin-top: 0.75rem;
+  font-size: 0.875rem;
+  line-height: 1.4;
+  color: #5E5A85;
+}
+#donationForm .amountPresets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+#donationForm .amountPresets button {
+  padding: 0.375rem 1rem;
+  border: none;
+  border-radius: 999px;
+  background: var(--colorBackgroundGray);
+  font-family: inherit;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--colorDarkBlue);
+  cursor: pointer;
+  transition: 0.3s ease all;
+}
+#donationForm .amountPresets button:not(:disabled):hover, #donationForm .amountPresets button.active:not(:disabled) {
+  background: var(--colorDarkBlue);
+  color: white;
+}
+#donationForm .amountPresets button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+#donationForm .donationInfo {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 1rem;
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  color: var(--colorDarkBlue);
+}
+#donationForm .donationInfo svg {
+  flex: 0 0 auto;
+}
+#donationForm .donationInfo svg path {
+  fill: var(--colorDarkBlue);
+}
+#donationForm .donationSubtitle {
+  margin-top: 0.5rem;
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  color: var(--colorDarkBlue);
+}
+#donationForm .methodOptions {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1rem;
+  margin-top: 0.75rem;
+}
+#donationForm .methodName {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 70px;
+  padding: 0 0.5rem;
+  border: 1px solid var(--colorDarkBlue);
+  border-radius: 4px;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.4;
+  text-align: center;
+  color: var(--colorDarkBlue);
+  transition: 0.3s ease all;
+}
+#donationForm .methodOption:hover .methodName {
+  box-shadow: inset 0 0 0 1px var(--colorDarkBlue);
+}
+#donationForm .methodOption input:checked + .methodName {
+  background: var(--projectColor);
+  border-color: var(--projectColor);
+  color: var(--projectTextColor);
+}
+#donationForm .methodDescription {
+  display: block;
+  margin-top: 0.75rem;
+  font-size: 0.75rem;
+  line-height: 1.4;
+  color: var(--colorDarkBlue);
+}
+#donationForm .modeOption input:focus-visible + span, #donationForm .methodOption input:focus-visible + .methodName, #donationForm .currencySwitch input:focus-visible + span, #donationForm .amountPresets button:focus-visible {
+  outline: 2px solid var(--colorOrange);
+  outline-offset: 2px;
+}
+#donationForm #donationFormActions .buttonPrimary {
+  padding: 0.875rem 1.5rem;
+  font-size: 1.125rem;
+}
+@media (max-width: 768px) {
+  #donationForm .donationCard {
+    padding: 1.25rem 1rem;
+  }
+  #donationForm .methodOptions {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  #donationForm .modeOption span {
+    padding: 1rem 0.75rem;
+    font-size: 1rem;
+  }
 }
 
 #profileData {
@@ -5912,6 +5962,51 @@ main:has(#donationForm.active) {
   }
 }
 
+#profileData #profileDataInfo #newsletterSettings h2,
+#profileData #profileDataInfo #deleteProfile h2 {
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--colorDarkBlue);
+}
+#profileData #profileDataInfo #newsletterSettings p,
+#profileData #profileDataInfo #deleteProfile p {
+  font-size: 1rem;
+  font-weight: 400;
+  line-height: 1.4;
+  color: var(--colorDarkBlue);
+  margin-top: 0.75rem;
+}
+#profileData #profileDataInfo #newsletterSettings .buttonDanger,
+#profileData #profileDataInfo #deleteProfile .buttonDanger {
+  margin-top: 1.5rem;
+}
+#profileData #profileDataInfo #newsletterSettings .checkboxContainer {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 1.5rem;
+}
+#profileData #profileDataInfo #newsletterSettings .checkboxContainer input {
+  width: 1.25rem;
+  height: 1.25rem;
+  flex-shrink: 0;
+  cursor: pointer;
+  accent-color: var(--colorDarkBlue);
+}
+#profileData #profileDataInfo #newsletterSettings .checkboxContainer label {
+  font-size: 1rem;
+  font-weight: 400;
+  line-height: 1.4;
+  color: var(--colorDarkBlue);
+  cursor: pointer;
+}
+
+#profileData #profileDataInfo #newsletterSettings .profileActionError,
+#deleteProfileDialog .profileActionError {
+  color: #B3261E;
+}
+
 /* The confirm dialog is a top-layer element, so it sits outside #profileData's cascade. */
 .baricApplyDialog {
   width: 430px;
@@ -6017,8 +6112,45 @@ main:has(#donationForm.active) {
   margin-left: auto;
   margin-right: auto;
 }
+.baricApplyDialogActions .buttonDanger {
+  border: none;
+  cursor: pointer;
+  transition: 0.3s ease;
+  height: max-content;
+  letter-spacing: 0;
+  font-family: "Inter", sans-serif;
+  font-optical-sizing: auto;
+  display: block;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.4;
+  padding: 12px 16px;
+  border-radius: 6px;
+  background-color: var(--colorOrange);
+  color: white;
+  border: 1px solid var(--colorOrange);
+  width: max-content;
+  max-width: 100%;
+}
+.baricApplyDialogActions .buttonDanger:not(:disabled):hover {
+  background-color: var(--colorOrangeHover);
+  border: 1px solid var(--colorOrangeHover);
+}
+.baricApplyDialogActions .buttonDanger.disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.baricApplyDialogActions .buttonDanger:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.baricApplyDialogActions .buttonDanger.centered {
+  margin-left: auto;
+  margin-right: auto;
+}
 .baricApplyDialogActions .buttonPrimary,
-.baricApplyDialogActions .buttonSecondary {
+.baricApplyDialogActions .buttonSecondary,
+.baricApplyDialogActions .buttonDanger {
   flex: 1;
   text-align: center;
 }
@@ -6027,7 +6159,8 @@ main:has(#donationForm.active) {
     flex-direction: column;
   }
   .baricApplyDialogActions .buttonPrimary,
-  .baricApplyDialogActions .buttonSecondary {
+  .baricApplyDialogActions .buttonSecondary,
+  .baricApplyDialogActions .buttonDanger {
     width: 100%;
   }
 }

@@ -42,7 +42,7 @@ final class SchoolServiceTest extends IntegrationTestCase
 
         $options = $this->service()->getFilterData();
 
-        self::assertSame('Osnovna škola Vuk Karadžić Beograd', $options[$school->getId()]);
+        self::assertSame('Osnovna škola Vuk Karadžić, Beograd', $options[$school->getId()]);
     }
 
     public function testTheDropdownIsKeyedByIdSoTheFormPostsSomethingStable(): void

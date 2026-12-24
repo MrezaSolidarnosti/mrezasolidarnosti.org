@@ -106,6 +106,78 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
+    // --- Newsletter checkbox --------------------------------------------------------
+    const newsletterCard = document.getElementById('newsletterSettings');
+    if (newsletterCard) {
+        const checkbox = document.getElementById('newsletterSubscribed');
+        const error = newsletterCard.querySelector('.profileActionError');
+
+        checkbox.addEventListener('change', async () => {
+            const wanted = checkbox.checked;
+            checkbox.disabled = true;
+            error.hidden = true;
+            const saved = await post('/donor/newsletter', { subscribed: wanted ? '1' : '0' });
+            if (!saved) {
+                checkbox.checked = !wanted;
+                error.hidden = false;
+            }
+            const current = checkbox.checked ? '1' : '0';
+            newsletterCard.querySelectorAll('[data-subscribed]').forEach((status) => {
+                status.hidden = status.dataset.subscribed !== current;
+            });
+            checkbox.disabled = false;
+        });
+    }
+
+    // --- Profile deletion -----------------------------------------------------------
+    const deleteDialog = document.getElementById('deleteProfileDialog');
+    if (deleteDialog) {
+        const confirmButton = document.getElementById('deleteProfileConfirm');
+        const error = deleteDialog.querySelector('.profileActionError');
+
+        document.getElementById('deleteProfileOpen').addEventListener('click', () => {
+            error.hidden = true;
+            deleteDialog.showModal();
+            document.body.classList.add('freeze');
+        });
+        document.getElementById('deleteProfileCancel').addEventListener('click', () => deleteDialog.close());
+        deleteDialog.addEventListener('click', (e) => {
+            if (e.target === deleteDialog) {
+                deleteDialog.close();
+            }
+        });
+        deleteDialog.addEventListener('close', () => document.body.classList.remove('freeze'));
+
+        confirmButton.addEventListener('click', async () => {
+            confirmButton.disabled = true;
+            error.hidden = true;
+            if (await post('/donor/deleteProfile')) {
+                window.location.href = '/';
+                return;
+            }
+            error.hidden = false;
+            confirmButton.disabled = false;
+        });
+    }
+
+    /** POSTs with the page's CSRF token, keeps the token current, and answers whether it worked. */
+    async function post(url, fields = {}) {
+        const body = new FormData();
+        Object.entries(fields).forEach(([name, value]) => body.append(name, value));
+        const csrf = form.querySelector('input[name^="_csrf"]');
+        body.append(csrf.name, csrf.value);
+        try {
+            const res = await fetch(url, { method: 'POST', body });
+            const resData = await res.json();
+            if (resData?.data?.token) {
+                replaceCsrf(form, resData.data.token);
+            }
+            return resData.success === true;
+        } catch (e) {
+            return false;
+        }
+    }
+
     function getMessageElement(message, type) {
         const messageElement = document.createElement('span');
         messageElement.textContent = message;

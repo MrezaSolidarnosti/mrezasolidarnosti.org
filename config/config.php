@@ -105,6 +105,16 @@ return array(
     'captcha' => [
         'siteKey' => '',
     ],
+    // Unsubscribe link in announcement mails, see Solidarity\EmailList\Service\UnsubscribeLink.
+    'unsubscribe' => [
+        // At least 32 characters, set in config-local.php. Empty here on purpose: the
+        // mailDonors* commands refuse to send without it. Never change it once mails are
+        // out - every link already sent stops working.
+        'secret' => '',
+        // Adds List-Unsubscribe headers (the mail program's own unsubscribe button).
+        // MailerSend accepts custom headers on Professional and Enterprise plans only.
+        'oneClickHeader' => false,
+    ],
     // Umami analytics. Both empty here on purpose: the tag is only rendered when BOTH are
     // set, so development and staging do not report into the production site's stats. Set
     // them in the production config-local.php — same arrangement the legacy app had via
