@@ -428,6 +428,12 @@ export default class Educator extends CrudPage {
         if (action.getName() === 'delete' && role != 1) {
             return false;
         }
+        // Delegates (role 10) only change statuses. The server refuses them the form anyway
+        // (permissions.php, transaction.edit). Dropping the action also makes the row's
+        // clickable cell inert, since Row.js wires that cell to the edit action.
+        if (action.getName() === 'edit' && role == 10) {
+            return false;
+        }
         // Confirm/cancel are available while the transaction is still open — status NEW
         // ("Čeka se uplata") or WAITING_CONFIRMATION ("Čeka se potvrda građana"). Once it's
         // finalized (confirmed/cancelled/paid/expired) the actions are hidden.
