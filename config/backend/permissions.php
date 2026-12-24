@@ -17,6 +17,9 @@ return [
         'user.delete' => [User::ROLE_ADMIN],
         'user.deleteBulk' => [User::ROLE_ADMIN],
 
+        // Downloading a whole list: personal data, so admins only.
+        'export' => [User::ROLE_ADMIN],
+
         // Delegate permissions
         'delegate.view_list' => [User::ROLE_ADMIN, User::ROLE_STUFF, 10],
         'delegate.view' => [User::ROLE_ADMIN, User::ROLE_STUFF, 10],
@@ -125,6 +128,22 @@ return [
 
     // Route to permission mappings
     'routes' => [
+        // List exports. First, so that no wildcard below can answer for them.
+        '/user/export/' => 'export',
+        '/donor/export/' => 'export',
+        '/delegate/export/' => 'export',
+        '/beneficiary/export/' => 'export',
+        '/transaction/export/' => 'export',
+        '/school/export/' => 'export',
+        '/schoolType/export/' => 'export',
+        '/city/export/' => 'export',
+        '/period/export/' => 'export',
+        '/emails/export/' => 'export',
+        '/page/export/' => 'export',
+        '/post/export/' => 'export',
+        '/image/export/' => 'export',
+        '/file/export/' => 'export',
+
         // User routes
         '/user/view/' => 'user.view_list',
         '/user/tableHandler/' => 'user.view_list',
