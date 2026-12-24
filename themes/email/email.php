@@ -34,6 +34,7 @@
         <div><b>Mreža solidarnosti</b></div>
         <div><a target="_blank" href="https://mrezasolidarnosti.org">https://mrezasolidarnosti.org</a></div>
     </div>
+    <?php $this->insert('emailTheme::unsubscribe', ['data' => $data]) ?>
 </div>
 </body>
 </html>

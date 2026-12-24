@@ -67,6 +67,43 @@ final class CreateBalancedForDonorTest extends IntegrationTestCase
         self::assertNull($created[0]->instructions);
     }
 
+    public function testMethodsSharingATotalNeverExceedItTogether(): void
+    {
+        $project = $this->createProject('MSPR');
+        $period = $this->processingPeriod($project);
+        $donor = $this->createDonor();
+        $this->createDonorPaymentMethod($donor, $project, type: self::BANK, monthly: true, amount: 5000, sharedAmount: true);
+        $this->createDonorPaymentMethod($donor, $project, type: self::WIRE, monthly: true, amount: 0, currency: 2, sharedAmount: true);
+
+        // Reachable only through the method that carries no amount of its own.
+        $abroad = $this->createBeneficiary('Abroad');
+        $this->createBeneficiaryPaymentMethod($abroad, type: self::WIRE, accountNumber: null, wireInstructions: 'SWIFT TESTRS22');
+        $this->createRegisteredPeriod($abroad, $project, $period, 3000);
+        $local = $this->createBeneficiary('Local');
+        $this->createBeneficiaryPaymentMethod($local, type: self::BANK);
+        $this->createRegisteredPeriod($local, $project, $period, 240000);
+
+        self::assertSame(5000, $this->service()->createBalancedForDonor($donor, [$project]));
+        // Spent for the month through either method, so a second round adds nothing.
+        self::assertSame(0, $this->service()->createBalancedForDonor($donor, [$project]));
+    }
+
+    public function testASharedTotalIsUsableThroughAMethodThatHoldsNoAmount(): void
+    {
+        $project = $this->createProject('MSPR');
+        $period = $this->processingPeriod($project);
+        $donor = $this->createDonor();
+        $this->createDonorPaymentMethod($donor, $project, type: self::BANK, monthly: true, amount: 5000, sharedAmount: true);
+        $this->createDonorPaymentMethod($donor, $project, type: self::WIRE, monthly: true, amount: 0, currency: 2, sharedAmount: true);
+
+        $abroad = $this->createBeneficiary('Abroad');
+        $this->createBeneficiaryPaymentMethod($abroad, type: self::WIRE, accountNumber: null, wireInstructions: 'SWIFT TESTRS22');
+        $this->createRegisteredPeriod($abroad, $project, $period, 240000);
+
+        self::assertSame(5000, $this->service()->createBalancedForDonor($donor, [$project]));
+        self::assertSame(self::WIRE, $this->newTransactions($donor)[0]->paymentType);
+    }
+
     public function testEurPledgeIsConvertedToRsdAndStoresTheEurAmount(): void
     {
         $project = $this->createProject('MSPR');

@@ -59,6 +59,19 @@ final class CreateInstructionLadderTest extends IntegrationTestCase
         self::assertSame(5000, $this->service()->createTransaction($this->submission($donor, 1, self::BANK, 5000)));
     }
 
+    public function testSeveralMethodsNeverAllocateMoreThanTheEnteredTotal(): void
+    {
+        $project = $this->createProjectWithId(1, 'MSPR');
+        $period = $this->processingPeriod($project);
+        $donor = $this->donorPledgedTo($project);
+        $this->needyBeneficiary($project, $period, self::BANK);
+        $this->needyBeneficiary($project, $period, self::WIRE);
+
+        $submission = ['methods' => [self::BANK, self::WIRE]] + $this->submission($donor, 1, self::BANK, 5000);
+
+        self::assertSame(5000, $this->service()->createTransaction($submission));
+    }
+
     public function testSaysThereAreNoNeedsAtAllWhenNothingIsProcessing(): void
     {
         $project = $this->createProjectWithId(1, 'MSPR');
@@ -152,7 +165,9 @@ final class CreateInstructionLadderTest extends IntegrationTestCase
         $this->service()->createTransaction([
             'donorId' => 999999,
             'project' => 1,
-            'payment' => [self::BANK => ['value' => 5000, 'currency' => 1]],
+            'amount' => 5000,
+            'currency' => 1,
+            'methods' => [self::BANK],
         ]);
     }
 
@@ -164,7 +179,9 @@ final class CreateInstructionLadderTest extends IntegrationTestCase
         return [
             'donorId' => $donor->getId(),
             'project' => $projectId,
-            'payment' => [$type => ['value' => $amount, 'currency' => $type === self::BANK ? 1 : 2]],
+            'amount' => $amount,
+            'currency' => $type === self::BANK ? 1 : 2,
+            'methods' => [$type],
         ];
     }
 

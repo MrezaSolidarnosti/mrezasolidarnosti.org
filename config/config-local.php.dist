@@ -40,6 +40,13 @@ return array(
 			],
 		],
 	],
+	// REQUIRED before any mailDonors* command. Generate once with `openssl rand -hex 32` and
+	// never change it: that breaks the unsubscribe link in every mail already sent.
+	'unsubscribe' => [
+		'secret' => '',
+		// true only if the MailerSend plan allows custom headers (Professional, Enterprise).
+		'oneClickHeader' => false,
+	],
 	'captcha'  => [
 		'siteKey' => ''
 	],

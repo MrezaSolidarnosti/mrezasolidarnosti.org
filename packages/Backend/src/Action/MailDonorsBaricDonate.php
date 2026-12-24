@@ -8,6 +8,8 @@ use Skeletor\Core\Config\Config;
 use Solidarity\Delegate\Entity\Delegate;
 use Solidarity\Delegate\Repository\DelegateRepository;
 use Solidarity\Donor\Repository\DonorRepository;
+use Solidarity\EmailList\Repository\EmailOptOutRepository;
+use Solidarity\EmailList\Service\UnsubscribeLink;
 use Solidarity\Mailer\Service\Mailer;
 
 /**
@@ -28,9 +30,11 @@ class MailDonorsBaricDonate extends MailDonors
         Engine $template,
         DonorRepository $donors,
         Mailer $mailer,
+        EmailOptOutRepository $optOuts,
+        UnsubscribeLink $unsubscribeLink,
         private DelegateRepository $delegates,
     ) {
-        parent::__construct($logger, $config, $template, $donors, $mailer);
+        parent::__construct($logger, $config, $template, $donors, $mailer, $optOuts, $unsubscribeLink);
     }
 
     /**

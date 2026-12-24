@@ -82,6 +82,11 @@ export default class PaymentMethods {
         monthlySelect.name = `paymentMethods[${identifier}][monthly]`;
         amountInput.name = `paymentMethods[${identifier}][amount]`;
         currencyValue.name = `paymentMethods[${identifier}][currency]`;
+        // Only on saved rows; losing it would turn a shared total into separate pledges.
+        const sharedAmount = container.querySelector('.sharedAmount');
+        if(sharedAmount) {
+            sharedAmount.name = `paymentMethods[${identifier}][sharedAmount]`;
+        }
         this.#paymentMethods.set(identifier, {
             container,
             paymentTypeSelect,

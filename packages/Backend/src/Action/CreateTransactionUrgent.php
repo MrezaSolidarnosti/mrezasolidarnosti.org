@@ -171,11 +171,12 @@ class CreateTransactionUrgent extends CreateTransaction
                         SELECT r.donor_id, SUM(r.remainingRsd) AS spendableRsd
                           FROM (
                                 SELECT p.donor_id,
-                                       GREATEST(p.pledgedRsd
-                                                - COALESCE(IF(p.monthly = 1, s.spent30, s.spentAll), 0), 0) AS remainingRsd
+                                       GREATEST(SUM(p.pledgedRsd)
+                                                - SUM(COALESCE(IF(p.monthly = 1, s.spent30, s.spentAll), 0)), 0) AS remainingRsd
                                   FROM (
                                         SELECT pm.donor_id, pm.project_id, pm.type,
                                                MAX(pm.monthly) AS monthly,
+                                               MAX(pm.sharedAmount) AS sharedAmount,
                                                SUM(CASE WHEN pm.type = :bankType
                                                         THEN pm.amount
                                                         ELSE ROUND(pm.amount * :rate) END) AS pledgedRsd
@@ -195,6 +196,8 @@ class CreateTransactionUrgent extends CreateTransaction
                                     ON s.donorId = p.donor_id
                                    AND s.projectId = p.project_id
                                    AND s.paymentType = p.type
+                                 -- Types sharing one total are one pledge.
+                                 GROUP BY p.donor_id, p.project_id, IF(p.sharedAmount = 1, 0, p.type)
                                ) r
                          WHERE r.remainingRsd >= :minUsable
                          GROUP BY r.donor_id

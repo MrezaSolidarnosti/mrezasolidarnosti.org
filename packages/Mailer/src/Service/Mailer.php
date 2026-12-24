@@ -2,12 +2,15 @@
 namespace Solidarity\Mailer\Service;
 
 use Skeletor\Core\Config\Config;
+use Skeletor\Core\Mailer\Exception\MailNotSentException;
 use League\Plates\Engine;
 use MailerSend\Helpers\Builder\Attachment;
+use MailerSend\Helpers\Builder\EmailParams;
 use MailerSend\Helpers\Builder\Recipient;
 use MailerSend\MailerSend;
 use Monolog\LogRecord;
 use Psr\Log\LoggerInterface as Logger;
+use Solidarity\EmailList\Service\UnsubscribeLink;
 
 class Mailer extends \Skeletor\Core\Mailer\Service\MailerSendMailer
 {
@@ -43,9 +46,82 @@ class Mailer extends \Skeletor\Core\Mailer\Service\MailerSendMailer
     }
 
     /**
-     * @param \MailerSend\Helpers\Builder\Recipient[] $recipients
+     * Send one announcement: anything the person did not ask for. $data must carry the
+     * unsubscribeUrl from bulkData(), which puts the link in the footer; this adds the headers
+     * behind the mail program's own unsubscribe button when unsubscribe.oneClickHeader is on.
      */
-    private function catchViaSmtp($recipients, string $subject, string $html): void
+    private function sendBulk(string $email, string $displayName, string $subject, string $template, array $data): void
+    {
+        $recipients = [new Recipient($email, $displayName !== '' ? $displayName : $email)];
+        $html = $this->render($template, $data);
+
+        if (!($this->config->unsubscribe?->oneClickHeader ?? false)) {
+            $this->send($recipients, $subject, $html);
+            return;
+        }
+
+        $headers = [
+            'List-Unsubscribe' => '<' . $data['unsubscribeUrl'] . '>',
+            'List-Unsubscribe-Post' => 'List-Unsubscribe=One-Click',
+        ];
+        if (\Solidarity\Core\Environment::isProduction()) {
+            $this->sendWithHeaders($recipients, $subject, $html, $headers);
+            return;
+        }
+
+        $this->catchViaSmtp($recipients, $subject, $html, $headers);
+    }
+
+    /** @return array<string, mixed> what every announcement template and its footer need */
+    private function bulkData(string $email, string $displayName): array
+    {
+        return [
+            'displayName' => $displayName,
+            'baseUrl' => $this->config->offsetGet('baseUrl'),
+            'unsubscribeUrl' => (new UnsubscribeLink($this->config))->urlFor($email),
+        ];
+    }
+
+    /**
+     * MailerSendMailer::send() with custom headers, which the framework's does not take.
+     *
+     * @param Recipient[] $recipients
+     * @param array<string, string> $headers
+     */
+    private function sendWithHeaders(array $recipients, string $subject, string $html, array $headers): void
+    {
+        $params = (new EmailParams())
+            ->setFrom($this->config->mailer->from)
+            ->setFromName($this->config->appName)
+            ->setRecipients($recipients)
+            ->setSubject($subject)
+            ->setHtml($html)
+            ->setReplyTo($this->config->mailer->from)
+            ->setReplyToName($this->config->appName)
+            // Plain arrays: the SDK passes headers to the API as they are, unlike recipients.
+            ->setHeaders(array_map(
+                static fn (string $name, string $value): array => ['name' => $name, 'value' => $value],
+                array_keys($headers),
+                $headers
+            ));
+
+        try {
+            $response = $this->mail->email->send($params);
+        } catch (\Exception $e) {
+            throw new MailNotSentException(sprintf('MailerSend request failed: %s', $e->getMessage()), 0, $e);
+        }
+        if ($response['status_code'] !== 202) {
+            throw new MailNotSentException(
+                sprintf('MailerSend rejected the message with status %d', $response['status_code'])
+            );
+        }
+    }
+
+    /**
+     * @param \MailerSend\Helpers\Builder\Recipient[] $recipients
+     * @param array<string, string> $headers
+     */
+    private function catchViaSmtp($recipients, string $subject, string $html, array $headers = []): void
     {
         $smtp = $this->config->mailer->smtp;
 
@@ -66,6 +142,9 @@ class Mailer extends \Skeletor\Core\Mailer\Service\MailerSendMailer
         $mail->Subject = $subject;
         $mail->Body = $html;
         $mail->AltBody = strip_tags($html);
+        foreach ($headers as $name => $value) {
+            $mail->addCustomHeader($name, $value);
+        }
         $mail->send();
     }
 
@@ -126,24 +205,16 @@ class Mailer extends \Skeletor\Core\Mailer\Service\MailerSendMailer
      */
     public function sendDonorBroadcastMail(string $email, string $displayName): void
     {
-        $body = $this->render('donorBroadcast', [
-            'displayName' => $displayName,
-            'baseUrl' => $this->config->offsetGet('baseUrl'),
-        ]);
         $subject = 'Od sada solidarnost prelazi granice';
 
-        $this->send([new Recipient($email, $displayName !== '' ? $displayName : $email)], $subject, $body);
+        $this->sendBulk($email, $displayName, $subject, 'donorBroadcast', $this->bulkData($email, $displayName));
     }
 
     public function sendDonorBaricMail(string $email, string $displayName): void
     {
-        $body = $this->render('donorBaric', [
-            'displayName' => $displayName,
-            'baseUrl' => $this->config->offsetGet('baseUrl'),
-        ]);
         $subject = 'Solidarnost za Barič';
 
-        $this->send([new Recipient($email, $displayName !== '' ? $displayName : $email)], $subject, $body);
+        $this->sendBulk($email, $displayName, $subject, 'donorBaric', $this->bulkData($email, $displayName));
     }
 
     /**
@@ -155,15 +226,12 @@ class Mailer extends \Skeletor\Core\Mailer\Service\MailerSendMailer
      */
     public function sendDonorBaricDonateMail(string $email, string $displayName, bool $isDonor = true): void
     {
-        $body = $this->render('donorBaricDonate', [
-            'displayName' => $displayName,
-            'baseUrl' => $this->config->offsetGet('baseUrl'),
+        $subject = 'Barič: pomozimo ljudima iz naše zajednice';
+
+        $this->sendBulk($email, $displayName, $subject, 'donorBaricDonate', $this->bulkData($email, $displayName) + [
             'donateUrl' => $this->config->offsetGet('baseUrl')
                 . ($isDonor ? '/logovanje?donate=1' : '/registracija-donatora'),
         ]);
-        $subject = 'Barič: pomozimo ljudima iz naše zajednice';
-
-        $this->send([new Recipient($email, $displayName !== '' ? $displayName : $email)], $subject, $body);
     }
 
 }

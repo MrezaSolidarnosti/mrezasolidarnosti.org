@@ -14,6 +14,7 @@ use PHPMailer\PHPMailer\PHPMailer;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use Solidarity\EmailList\Service\UnsubscribeLink;
 use Solidarity\Mailer\Service\Mailer;
 
 /**
@@ -289,13 +290,60 @@ final class MailerRoutingTest extends TestCase
         }
     }
 
+    // ---- unsubscribing ------------------------------------------------------------------
+
+    public function testAnnouncementsCarryAnUnsubscribeLinkForTheirRecipient(): void
+    {
+        $this->mailer('development', expectSmtp: true, expectMailerSend: false)
+            ->sendDonorBroadcastMail('donor@example.com', 'Petar');
+        $this->mailer('development', expectSmtp: true, expectMailerSend: false)
+            ->sendDonorBaricMail('donor@example.com', 'Petar');
+        $this->mailer('development', expectSmtp: true, expectMailerSend: false)
+            ->sendDonorBaricDonateMail('donor@example.com', 'Petar');
+
+        $link = new UnsubscribeLink(new Config(['unsubscribe' => ['secret' => str_repeat('a', 32)]]));
+        foreach (['donorBroadcast', 'donorBaric', 'donorBaricDonate'] as $template) {
+            $url = $this->renderedData($template)['unsubscribeUrl'] ?? '';
+            parse_str((string) parse_url($url, PHP_URL_QUERY), $query);
+            self::assertSame('donor@example.com', $link->emailFrom($query['token'] ?? ''), $template);
+        }
+    }
+
+    public function testLoginAndInstructionMailsOfferNoUnsubscribe(): void
+    {
+        $this->mailer('development', expectSmtp: true, expectMailerSend: false)
+            ->sendDonorInstructionsMail('donor@example.com', 'Petar');
+        $this->mailer('development', expectSmtp: true, expectMailerSend: false)
+            ->sendDonorLoginMail('donor@example.com', 'Petar', 'token');
+
+        self::assertArrayNotHasKey('unsubscribeUrl', $this->renderedData('donorInstructions'));
+        self::assertArrayNotHasKey('unsubscribeUrl', $this->renderedData('magicLink'));
+    }
+
+    public function testTheOneClickHeadersAreSentOnlyWhenSwitchedOn(): void
+    {
+        $this->mailer('production', expectSmtp: false, expectMailerSend: true)
+            ->sendDonorBaricMail('donor@example.com', 'Petar');
+        self::assertSame([], $this->sent->getHeaders());
+
+        $this->rendered = [];
+        $this->mailer('production', expectSmtp: false, expectMailerSend: true, oneClickHeader: true)
+            ->sendDonorBaricMail('donor@example.com', 'Petar');
+
+        self::assertSame([
+            ['name' => 'List-Unsubscribe', 'value' => '<' . $this->renderedData('donorBaric')['unsubscribeUrl'] . '>'],
+            ['name' => 'List-Unsubscribe-Post', 'value' => 'List-Unsubscribe=One-Click'],
+        ], $this->sent->getHeaders());
+        self::assertSame('Solidarnost za Barič', $this->sent->getSubject());
+    }
+
     // ---- collaborators ------------------------------------------------------------------
 
     /**
      * @param string|null $environment value for APPLICATION_ENV; null unsets it
      * @param bool        $expectSmtp  whether the SMTP transport should be used exactly once
      */
-    private function mailer(?string $environment, bool $expectSmtp, bool $expectMailerSend): Mailer
+    private function mailer(?string $environment, bool $expectSmtp, bool $expectMailerSend, bool $oneClickHeader = false): Mailer
     {
         if ($environment === null) {
             putenv('APPLICATION_ENV');
@@ -312,6 +360,7 @@ final class MailerRoutingTest extends TestCase
                     'from' => self::FROM,
                     'smtp' => ['host' => '127.0.0.1', 'port' => 1025],
                 ],
+                'unsubscribe' => ['secret' => str_repeat('a', 32), 'oneClickHeader' => $oneClickHeader],
             ]),
             $this->engine(),
             fn (): PHPMailer => $this->smtpTransport($expectSmtp),

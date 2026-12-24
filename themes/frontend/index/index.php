@@ -28,33 +28,34 @@
     <h2 id="baricNoticeDialogTitle"><?=$this->t('Koji donatori mogu da se prijave?')?></h2>
     <p><?=$this->t('Prijava za podršku namenjena je donatorima Mreže solidarnosti iz Bariča i okoline koji su pretrpeli posledice eksplozije.')?></p>
 
-    <h3><?=$this->t('MOŽETE DA SE PRIJAVITE AKO')?></h3>
+    <h3><?=$this->t('MOŽEŠ DA SE PRIJAVIŠ')?></h3>
     <ul class="baricNoticeChecks">
         <li>
             <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
                 <path d="M2 8.5L6 12.5L14 4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
             </svg>
-            <span><?=$this->t('ste <strong>donirali kroz Mrežu</strong> – prosveti, akademskoj zajednici ili ljudima koji su trpeli represiju')?></span>
+            <span><?=$this->t('ako si <strong>donirao/la kroz Mrežu</strong> – prosveti, akademskoj zajednici ili ljudima koji su trpeli represiju i')?></span>
         </li>
         <li>
             <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
                 <path d="M2 8.5L6 12.5L14 4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
             </svg>
-            <span><?=$this->t('živite <strong>u Bariču ili okolini</strong> i ste pretrpeli <strong>posledice eksplozije</strong>')?></span>
+            <span><?=$this->t('ako živiš <strong>u Bariču ili okolini</strong> i pretrpeo/la si <strong>posledice eksplozije</strong>')?></span>
         </li>
     </ul>
 
     <h3><?=$this->t('KAKO STIŽE POMOĆ')?></h3>
     <ol class="baricNoticeSteps">
-        <li><?=$this->t('Prijavite se na svoj profil i pošaljite prijavu u delu „Korisnički podaci“.')?></li>
-        <li><?=$this->t('Mreža proverava vašu prijavu.')?></li>
-        <li><?=$this->t('Donatori vam šalju pomoć direktno, od čoveka čoveku.')?></li>
+        <?php // The span keeps text and <strong> together: each li is a flex row. ?>
+        <li><span><?=$this->t('Prijavi se na svoj profil i pošalji prijavu u delu <strong>„Korisnički podaci”</strong>.')?></span></li>
+        <li><span><?=$this->t('Mreža proverava tvoju prijavu.')?></span></li>
+        <li><span><?=$this->t('Donatori ti šalju pomoć direktno, od čoveka čoveku.')?></span></li>
     </ol>
 
     <div class="baricNoticeDialogActions">
         <a class="buttonPrimary"
            href="<?=$this->localizeUrl('/logovanje?baric=1')?>"
-           title="<?=$this->t('Prijavite se')?>"><?=$this->t('Prijavite se')?></a>
+           title="<?=$this->t('Prijavi se')?>"><?=$this->t('Prijavi se')?></a>
         <button type="button" class="buttonSecondary baricNoticeDialogClose"><?=$this->t('Zatvori')?></button>
     </div>
 </dialog>
@@ -85,7 +86,7 @@
                 </svg>
             </span>
             <h4><?=$this->t('Donatori Mreže')?></h4>
-            <p><?=$this->t('iz Bariča i okoline koji su pretrpeli posledice eksplozije')?></p>
+            <p><?=$this->t('iz Bariča i okoline koji su pretrpeli posledice eksplozije. Prijavljuju se sami, preko sajta, uz dokaz o šteti.')?></p>
         </li>
         <li>
             <span class="baricHeroIcon">
@@ -96,7 +97,7 @@
                 </svg>
             </span>
             <h4><?=$this->t('Školska zajednica')?></h4>
-            <p><?=$this->t('zaposleni, učenici, roditelji i ostali članovi mikrozajednice')?></p>
+            <p><?=$this->t('nastavno i nenastavno osoblje, iz škola koje su u poslednje dve godine bile umrežene sa Mrežom. Prijavu za njih podnosi delegat škole.')?></p>
         </li>
         <li>
             <span class="baricHeroIcon">
@@ -106,7 +107,7 @@
                 </svg>
             </span>
             <h4><?=$this->t('Akademska zajednica')?></h4>
-            <p><?=$this->t('nastavno i nenastavno osoblje na visokoškolskim ustanovama i studenti')?></p>
+            <p><?=$this->t('nastavno i nenastavno osoblje, istraživači i studenti sa fakulteta koji su bili umreženi sa Mrežom. Prijavu i za njih podnose delegati.')?></p>
         </li>
     </ul>
 

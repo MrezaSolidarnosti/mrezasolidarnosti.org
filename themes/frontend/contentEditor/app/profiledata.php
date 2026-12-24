@@ -103,7 +103,37 @@
                     <?=$this->t('Instrukcije za uplatu')?>
                 </a>
             </div>
+
+            <?php /* Donors get announcement mails unless they opted out; see Action\Donor\Newsletter. */ ?>
+            <div id="newsletterSettings">
+                <h2><?=$this->t('Newsletter')?></h2>
+                <p class="newsletterStatus" role="status">
+                    <span data-subscribed="1"<?=$block['newsletterSubscribed'] ? '' : ' hidden'?>><?=$this->t('Primaš naš newsletter: obaveštenja i pozive Mreže na mejl.')?></span>
+                    <span data-subscribed="0"<?=$block['newsletterSubscribed'] ? ' hidden' : ''?>><?=$this->t('Ne primaš naš newsletter. Instrukcije za uplatu i linkovi za prijavu i dalje ti stižu na mejl.')?></span>
+                </p>
+                <div class="checkboxContainer">
+                    <input type="checkbox" id="newsletterSubscribed" autocomplete="off"<?=$block['newsletterSubscribed'] ? ' checked' : ''?>>
+                    <label for="newsletterSubscribed"><?=$this->t('Želim da primam newsletter')?></label>
+                </div>
+                <p class="profileActionError" role="alert" hidden><?=$this->t('Došlo je do greške. Pokušaj ponovo.')?></p>
+            </div>
+            <div id="deleteProfile">
+                <h2><?=$this->t('Brisanje profila')?></h2>
+                <p><?=$this->t('Trajno brišemo tvoje podatke i prijavljene donacije. Ovo ne može da se poništi.')?></p>
+                <button type="button" id="deleteProfileOpen" class="buttonDanger" aria-haspopup="dialog" aria-controls="deleteProfileDialog"><?=$this->t('Obriši profil')?></button>
+            </div>
+
+            <dialog id="deleteProfileDialog" class="baricApplyDialog" aria-labelledby="deleteProfileDialogTitle">
+                <h2 id="deleteProfileDialogTitle"><?=$this->t('Da li sigurno želiš da obrišeš profil?')?></h2>
+                <p><?=$this->t('Tvoji podaci i prijavljene donacije biće trajno obrisani, i više nećeš videti svoje instrukcije za uplatu. Dosadašnje uplate ostaju u evidenciji bez tvog imena.')?></p>
+                <p><?=$this->t('Ako imaš instrukciju koju još nisi platio/la, nemoj je više plaćati.')?></p>
+                <p class="profileActionError" role="alert" hidden><?=$this->t('Došlo je do greške. Pokušaj ponovo.')?></p>
+                <div class="baricApplyDialogActions">
+                    <button type="button" id="deleteProfileCancel" class="buttonSecondary"><?=$this->t('Odustani')?></button>
+                    <button type="button" id="deleteProfileConfirm" class="buttonDanger"><?=$this->t('Obriši profil')?></button>
+                </div>
+            </dialog>
         </div>
     </div>
-    <script type="module" src="<?=FRONT_ASSET_URL?>/js/profileData.js?v=0.0.6"></script>
+    <script type="module" src="<?=FRONT_ASSET_URL?>/js/profileData.js?v=0.0.7"></script>
 <?php endif; ?>

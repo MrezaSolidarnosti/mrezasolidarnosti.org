@@ -315,9 +315,12 @@ class Statistics extends Html
         }
 
         $sql = sprintf(
-            'SELECT COALESCE(SUM(GREATEST(p.pledgedRsd - COALESCE(s.spent, 0), 0)), 0)
+            'SELECT COALESCE(SUM(r.remainingRsd), 0)
+               FROM (
+             SELECT GREATEST(SUM(p.pledgedRsd) - SUM(COALESCE(s.spent, 0)), 0) AS remainingRsd
                FROM (
                     SELECT pm.donor_id, pm.project_id, pm.type,
+                           MAX(pm.sharedAmount) AS sharedAmount,
                            SUM(CASE WHEN pm.type = :bankType
                                     THEN pm.amount
                                     ELSE ROUND(pm.amount * :rate) END) AS pledgedRsd
@@ -334,7 +337,10 @@ class Statistics extends Html
                      GROUP BY t.donorId, t.projectId, t.paymentType
                ) s ON s.donorId = p.donor_id
                   AND s.projectId = p.project_id
-                  AND s.paymentType = p.type',
+                  AND s.paymentType = p.type
+              -- Types sharing one total are one pledge, so they are floored together.
+              GROUP BY p.donor_id, p.project_id, IF(p.sharedAmount = 1, 0, p.type)
+               ) r',
             $projectFilter,
             $windowFilter
         );

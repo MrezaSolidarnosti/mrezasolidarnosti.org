@@ -31,6 +31,8 @@ return [
     [['POST'], '/donor/updateProfileData', \Solidarity\Frontend\Action\Donor\UpdateProfileData::class],
     [['POST'], '/donor/updateDonationData', \Solidarity\Frontend\Action\Donor\UpdateDonationData::class],
     [['POST'], '/donor/baricApplication', \Solidarity\Frontend\Action\Donor\BaricApplication::class],
+    [['POST'], '/donor/newsletter', \Solidarity\Frontend\Action\Donor\Newsletter::class],
+    [['POST'], '/donor/deleteProfile', \Solidarity\Frontend\Action\Donor\DeleteProfile::class],
     [['POST'], '/donor/getInstructions', \Solidarity\Frontend\Action\Donor\GetInstructions::class],
     [['POST'], '/donor/createInstruction', \Solidarity\Frontend\Action\Donor\CreateInstruction::class],
     [['POST'], '/donor/confirmPayment', \Solidarity\Frontend\Action\Donor\ConfirmPayment::class],
@@ -42,6 +44,9 @@ return [
     // Hardcoded Barič appeal letter. Must stay above the catch-all /{slug}, which would
     // otherwise try to resolve it as a page and 404.
     [['GET'], '/pismo-mreze-solidarnosti-za-baric', \Solidarity\Frontend\Action\BaricLetter::class],
+
+    // Opt-out from announcement mails: GET confirms, POST opts out. Above the catch-all too.
+    [['GET', 'POST'], \Solidarity\EmailList\Service\UnsubscribeLink::PATH, \Solidarity\Frontend\Action\Unsubscribe::class],
 
     [['GET'], '/{slug}', PageAction::class],
 

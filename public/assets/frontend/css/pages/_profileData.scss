@@ -264,7 +264,47 @@
         }
       }
     }
+
+    #newsletterSettings,
+    #deleteProfile {
+      h2 {
+        @include typography.type(nav);
+        color:var(--colorDarkBlue);
+      }
+      p {
+        @include typography.type(text);
+        color:var(--colorDarkBlue);
+        margin-top:0.75rem;
+      }
+      .buttonDanger {
+        margin-top:1.5rem;
+      }
+    }
+    #newsletterSettings .checkboxContainer {
+      display:flex;
+      align-items:center;
+      gap:0.75rem;
+      margin-top:1.5rem;
+      input {
+        width:1.25rem;
+        height:1.25rem;
+        flex-shrink:0;
+        cursor:pointer;
+        accent-color:var(--colorDarkBlue);
+      }
+      label {
+        @include typography.type(text);
+        color:var(--colorDarkBlue);
+        cursor:pointer;
+      }
+    }
+    #newsletterSettings .profileActionError {
+      color:#B3261E;
+    }
   }
+}
+#deleteProfileDialog .profileActionError {
+  color:#B3261E;
 }
 /* The confirm dialog is a top-layer element, so it sits outside #profileData's cascade. */
 .baricApplyDialog {
@@ -308,8 +348,13 @@
     @include buttons.button(small, secondary);
   }
 
+  .buttonDanger {
+    @include buttons.button(small, danger);
+  }
+
   .buttonPrimary,
-  .buttonSecondary {
+  .buttonSecondary,
+  .buttonDanger {
     flex:1;
     text-align:center;
   }
@@ -317,7 +362,8 @@
   @media(max-width:480px) {
     flex-direction:column;
     .buttonPrimary,
-    .buttonSecondary {
+    .buttonSecondary,
+    .buttonDanger {
       width:100%;
     }
   }

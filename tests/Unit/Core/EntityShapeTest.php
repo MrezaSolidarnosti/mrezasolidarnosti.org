@@ -62,15 +62,18 @@ final class EntityShapeTest extends TestCase
                 'totalBlockedEducators', 'totalEducators',
             ]],
             'Donor' => [\Solidarity\Donor\Entity\Donor::class, [
-                'affectedByBarich', 'comment', 'email', 'firstName', 'fullName', 'ipv4', 'isActive', 'lastLogin',
+                'affectedByBarich', 'baricMailSent', 'comment', 'email', 'firstName', 'fullName', 'ipv4', 'isActive', 'lastLogin',
                 'lastName', 'lastVisit', 'paymentMethods', 'projects', 'status', 'statusChangedAt',
                 'transactions', 'wantsToDonateTo',
             ]],
             'Donor payment method' => [\Solidarity\Donor\Entity\PaymentMethod::class, [
-                'allocateUntilSpent', 'amount', 'currency', 'donor', 'monthly', 'project', 'type',
+                'allocateUntilSpent', 'amount', 'currency', 'donor', 'monthly', 'project', 'sharedAmount', 'type',
             ]],
             'Email list' => [\Solidarity\EmailList\Entity\EmailList::class, [
                 'email', 'isActive',
+            ]],
+            'Email opt-out' => [\Solidarity\EmailList\Entity\EmailOptOut::class, [
+                'email', 'source',
             ]],
             // seoTitle/seoDescription/seoImage come from the Skeletor Seo trait; reflection
             // reports trait properties as the class's own, so they belong here.

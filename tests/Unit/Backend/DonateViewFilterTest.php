@@ -229,4 +229,37 @@ final class DonateViewFilterTest extends TestCase
 
         return $paymentMethod;
     }
+
+    // ---- the single amount the form shows ------------------------------------
+
+    public function testASharedPledgeIsShownAsItsTotal(): void
+    {
+        $project = $this->project(1, 'MSP');
+        $data = $this->filterFor($this->donor(
+            $this->paymentMethod($project, self::BANK, 5000, 1),
+            $this->paymentMethod($project, self::WIRE, 0, 2),
+        ));
+
+        self::assertSame([5000, 1], [$data['existingAmount'], $data['existingCurrency']]);
+    }
+
+    public function testSeparateOlderPledgesAreAddedUpInDinars(): void
+    {
+        $project = $this->project(1, 'MSP');
+        $data = $this->filterFor($this->donor(
+            $this->paymentMethod($project, self::BANK, 5000, 1),
+            $this->paymentMethod($project, self::WIRE, 100, 2),
+        ));
+
+        self::assertSame([5000 + 11750, 1], [$data['existingAmount'], $data['existingCurrency']]);
+    }
+
+    public function testAEuroOnlyPledgeStaysInEuros(): void
+    {
+        $data = $this->filterFor($this->donor(
+            $this->paymentMethod($this->project(1, 'MSP'), self::WIRE, 100, 2),
+        ));
+
+        self::assertSame([100, 2], [$data['existingAmount'], $data['existingCurrency']]);
+    }
 }

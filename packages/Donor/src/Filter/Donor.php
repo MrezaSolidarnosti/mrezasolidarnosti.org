@@ -71,6 +71,7 @@ class Donor implements FilterInterface
                     'monthly' => (int) ($row['monthly'] ?? 0),
                     'amount' => (int) ($row['amount'] ?? 0),
                     'currency' => (int) ($row['currency'] ?? \Solidarity\Donor\Entity\PaymentMethod::CURRENCY_RSD),
+                    'sharedAmount' => (int) !empty($row['sharedAmount']),
                 ];
             }
         }

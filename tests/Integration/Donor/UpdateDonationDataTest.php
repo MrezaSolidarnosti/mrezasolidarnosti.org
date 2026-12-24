@@ -27,7 +27,7 @@ use Solidarity\Transaction\Service\Transaction as TransactionService;
 
 /**
  * The monthly pledge save, end to end through filter -> validator -> repository, with the
- * raw POST shape the donate form actually submits (payment[type][value]).
+ * raw POST shape the donate form actually submits (amount, currency, methods[]).
  *
  * The repository half is covered in DonorRepositoryTest; what only exists here is the
  * validation, and it is the last thing standing between a typo'd form and a pledge the
@@ -77,6 +77,59 @@ final class UpdateDonationDataTest extends IntegrationTestCase
         self::assertCount(2, $this->reload($donor)->projects);
     }
 
+    public function testSeveralMethodsShareOneTotal(): void
+    {
+        $this->createProjectWithId(1, 'MSP');
+        $donor = $this->createDonor();
+
+        $this->service()->updateDonationData(
+            ['methods' => [self::WIRE, self::BANK]] + $this->post($donor, 1, self::BANK, 5000, self::RSD)
+        );
+
+        $amounts = [];
+        foreach ($this->reload($donor)->paymentMethods as $paymentMethod) {
+            $amounts[$paymentMethod->type] = $paymentMethod->amount;
+            self::assertSame(1, $paymentMethod->sharedAmount);
+        }
+        ksort($amounts);
+        self::assertSame([self::BANK => 5000, self::WIRE => 0], $amounts);
+    }
+
+    public function testAnEmptyFormWithdrawsThePledge(): void
+    {
+        $this->createProjectWithId(1, 'MSP');
+        $donor = $this->createDonor();
+        $this->service()->updateDonationData($this->post($donor, 1, self::BANK, 5000, self::RSD));
+
+        $this->service()->updateDonationData(
+            ['donorId' => $donor->getId(), 'project' => 1, 'amount' => '', 'currency' => '1']
+        );
+
+        self::assertCount(0, $this->reload($donor)->paymentMethods);
+    }
+
+    public function testAPageOpenedBeforeTheNewFormCannotWipeThePledge(): void
+    {
+        // Its payment[type][value] fields mean nothing now, so without the check this would
+        // read as an empty form, which withdraws the pledge.
+        $this->createProjectWithId(1, 'MSP');
+        $donor = $this->createDonor();
+        $this->service()->updateDonationData($this->post($donor, 1, self::BANK, 5000, self::RSD));
+
+        try {
+            $this->service()->updateDonationData([
+                'donorId' => $donor->getId(),
+                'project' => 1,
+                'payment' => [self::BANK => ['value' => 7000, 'currency' => self::RSD]],
+            ]);
+            self::fail('Expected the outdated form to be rejected.');
+        } catch (ValidatorException) {
+            // expected
+        }
+
+        self::assertSame(5000, $this->reload($donor)->paymentMethods[0]->amount);
+    }
+
     // ---- what the validator has to catch ------------------------------------
 
     public function testRejectsAProjectThatDoesNotExist(): void
@@ -110,6 +163,28 @@ final class UpdateDonationDataTest extends IntegrationTestCase
         $this->service()->updateDonationData($this->post($donor, 1, self::WIRE, 9, self::EUR));
     }
 
+    public function testDinarsThatCanOnlyGoAbroadMustBeWorthTenEuros(): void
+    {
+        $this->createProjectWithId(1, 'MSP');
+        $donor = $this->createDonor();
+
+        $this->service()->updateDonationData($this->post($donor, 1, self::WIRE, 1175, self::RSD));
+        self::assertSame(10, $this->reload($donor)->paymentMethods[0]->amount);
+
+        $this->expectException(ValidatorException::class);
+        $this->service()->updateDonationData($this->post($donor, 1, self::WIRE, 1174, self::RSD));
+    }
+
+    public function testRejectsAnAmountWithoutAPaymentMethod(): void
+    {
+        $this->createProjectWithId(1, 'MSP');
+        $donor = $this->createDonor();
+
+        $this->expectException(ValidatorException::class);
+
+        $this->service()->updateDonationData(['methods' => []] + $this->post($donor, 1, self::BANK, 5000, self::RSD));
+    }
+
     public function testRejectsAnUnsupportedPaymentType(): void
     {
         $this->createProjectWithId(1, 'MSP');
@@ -130,7 +205,8 @@ final class UpdateDonationDataTest extends IntegrationTestCase
         $this->service()->updateDonationData([
             'donorId' => $donor->getId(),
             'project' => 1,
-            'payment' => [self::BANK => ['currency' => self::RSD]],
+            'currency' => self::RSD,
+            'methods' => [self::BANK],
         ]);
     }
 
@@ -177,7 +253,9 @@ final class UpdateDonationDataTest extends IntegrationTestCase
         return [
             'donorId' => $donor->getId(),
             'project' => $projectId,
-            'payment' => [$type => ['value' => $amount, 'currency' => $currency]],
+            'amount' => (string) $amount,
+            'currency' => (string) $currency,
+            'methods' => [(string) $type],
         ];
     }
 

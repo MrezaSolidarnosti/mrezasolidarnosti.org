@@ -3,7 +3,9 @@
 namespace Solidarity\Backend\Blocks\BlockViewFilters;
 
 use Skeletor\ContentEditor\Contracts\BlockViewFilterInterface;
+use Solidarity\Donor\Entity\PaymentMethod;
 use Solidarity\Frontend\Service\Session;
+use Solidarity\Transaction\Entity\Transaction as TransactionEntity;
 use Solidarity\Transaction\Service\Transaction;
 
 class Donate implements BlockViewFilterInterface
@@ -19,6 +21,8 @@ class Donate implements BlockViewFilterInterface
     {
         $data['existingProjectId'] = null;
         $data['existingPaymentMethods'] = [];
+        $data['existingAmount'] = null;
+        $data['existingCurrency'] = null;
         $data['hasUnmetNeeds'] = false;
         if (!$this->session->isDonor()) {
             return $data;
@@ -51,10 +55,36 @@ class Donate implements BlockViewFilterInterface
             ];
         }
 
+        [$data['existingAmount'], $data['existingCurrency']] = $this->total($paymentMethodsByProject[$representativeProjectId]);
+
         $data['existingProjectName'] = $data['existingProjectId'] === -1
             ? 'Oba pravca podrške'
             : $paymentMethodsByProject[$representativeProjectId][0]->project->name;
 
         return $data;
+    }
+
+    /**
+     * The form shows one amount. Pledges saved before that have one per method, which the
+     * allocator adds up, so their sum is what the donor has been giving.
+     *
+     * @param \Solidarity\Donor\Entity\PaymentMethod[] $paymentMethods
+     * @return array{int, int} amount and currency; dinars when both currencies are involved
+     */
+    private function total(array $paymentMethods): array
+    {
+        $rsd = 0;
+        $eur = 0;
+        foreach ($paymentMethods as $paymentMethod) {
+            if ($paymentMethod->type === PaymentMethod::TYPE_BANK_TRANSFER) {
+                $rsd += $paymentMethod->amount;
+            } else {
+                $eur += $paymentMethod->amount;
+            }
+        }
+
+        return $rsd === 0 && $eur > 0
+            ? [$eur, PaymentMethod::CURRENCY_EUR]
+            : [$rsd + TransactionEntity::eurToRsd($eur), PaymentMethod::CURRENCY_RSD];
     }
 }

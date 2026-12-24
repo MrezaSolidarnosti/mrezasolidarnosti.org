@@ -24,7 +24,7 @@ final class DonorFilterTest extends TestCase
         self::assertArrayNotHasKey(Csrf::TOKEN_NAME, $result);
         self::assertCount(1, $result['paymentMethods']);
         self::assertSame(
-            ['project' => 3, 'type' => 2, 'monthly' => 1, 'amount' => 100, 'currency' => 2],
+            ['project' => 3, 'type' => 2, 'monthly' => 1, 'amount' => 100, 'currency' => 2, 'sharedAmount' => 0],
             $result['paymentMethods'][0],
         );
     }

@@ -269,7 +269,8 @@ $container->set(\Skeletor\ContentEditor\Contracts\BlockViewInterface::class, fun
     $view->registerViewFilter('app/profiledata', new ProfiledataViewFilter(
         $container->get(\Solidarity\Frontend\Service\Session::class),
         $container->get(\Solidarity\Transaction\Service\Transaction::class),
-        $container->get(\Solidarity\Donor\Service\Donor::class)
+        $container->get(\Solidarity\Donor\Service\Donor::class),
+        $container->get(\Solidarity\EmailList\Repository\EmailOptOutRepository::class)
     ));
 
     $view->registerViewFilter('app/donate', new DonateViewFilter(

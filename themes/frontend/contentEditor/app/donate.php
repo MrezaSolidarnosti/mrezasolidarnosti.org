@@ -139,89 +139,94 @@
                     // know which project and payment types the donor is about to pick. The
                     // authoritative answer comes from the submit, which reports exactly which
                     // condition blocked the allocation.
-                    // Keeps the #frequencyFields id so the existing per-project trigger
-                    // styling applies unchanged.
                     $monthlyLabel = $this->t('Sačuvaj mesečnu donaciju');
-                    $monthlyInfo = $this->t('Kod mesečna donacije sistem sam generiše instrukcije na osnovu sačuvanog izbora kada se ukaže potreba.');
+                    $monthlyInfo = $this->t('Kod mesečne donacije sistem sam generiše instrukcije na osnovu sačuvanog izbora kada se ukaže potreba.');
                     $oneTimeInfo = $this->t('Jednokratna instrukcija se kreira odmah i ne menja vašu mesečnu donaciju.');
                     if (empty($block['hasUnmetNeeds'])) {
                         $oneTimeInfo .= ' ' . $this->t('Trenutno nema otvorenih potreba, pa instrukcija možda neće biti kreirana.');
                     }
                 ?>
-                <div class="formFields" id="frequencyFields">
-                    <h3><?=$this->t('Vrsta donacije')?></h3>
-                    <div class="inputs">
-                        <div class="trigger active" data-mode="monthly" data-action="/donor/updateDonationData" data-label="<?=$monthlyLabel?>">
-                            <?=$this->t('Mesečno')?>
+                <div class="donationCard">
+                    <fieldset>
+                        <legend><?=$this->t('Vrsta donacije')?></legend>
+                        <?php // The mode only picks the endpoint and is never sent: Form.js reads it. ?>
+                        <div class="modeOptions" id="donationModes">
+                            <label class="modeOption">
+                                <input type="radio" name="mode" value="monthly" checked
+                                       data-action="/donor/updateDonationData" data-label="<?=$monthlyLabel?>">
+                                <span><?=$this->t('Mesečno')?></span>
+                            </label>
+                            <label class="modeOption">
+                                <input type="radio" name="mode" value="onetime"
+                                       data-action="/donor/createInstruction" data-label="<?=$this->t('Doniraj jednokratno')?>">
+                                <span><?=$this->t('Jednokratno')?></span>
+                            </label>
                         </div>
-                        <div class="trigger" data-mode="onetime" data-action="/donor/createInstruction" data-label="<?=$this->t('Doniraj jednokratno')?>">
-                            <?=$this->t('Jednokratno')?>
+                    </fieldset>
+                    <label class="donationLabel" for="donationAmount"><?=$this->t('Iznos')?></label>
+                    <div class="amountField">
+                        <input type="number" name="amount" id="donationAmount" step="1" min="0" inputmode="numeric"
+                               placeholder="<?=$this->t('Unesite iznos')?>" aria-describedby="donationMinimum">
+                        <div class="currencySwitch" id="donationCurrencies" role="radiogroup" aria-label="<?=$this->t('Valuta')?>">
+                            <label><input type="radio" name="currency" value="1" checked><span>RSD</span></label>
+                            <label><input type="radio" name="currency" value="2"><span>EUR</span></label>
                         </div>
                     </div>
-                    <?php // The icon lives outside the text node on purpose — #applyMode swaps
-                          // the copy with textContent, which would wipe an inline SVG sibling. ?>
-                    <span class="info withIcon" id="donationModeInfo"
-                          data-info-monthly="<?=$monthlyInfo?>"
-                          data-info-onetime="<?=$oneTimeInfo?>">
+                    <p class="donationHint" id="donationMinimum" data-label="<?=$this->t('Najmanji iznos:')?>"><?=$this->t('Najmanji iznos:')?> 500 RSD</p>
+                    <?php // Filled by Form.js: the suggestions depend on the currency. ?>
+                    <div class="amountPresets" id="amountPresets"></div>
+                    <?php // The icon lives outside the text node on purpose — Form.js swaps the
+                          // copy with textContent, which would wipe an inline SVG sibling. ?>
+                    <div class="donationInfo" id="donationModeInfo"
+                         data-info-monthly="<?=$monthlyInfo?>"
+                         data-info-onetime="<?=$oneTimeInfo?>">
                         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
                             <path d="M12 2C17.5228 2 22 6.47715 22 12C22 17.5228 17.5228 22 12 22C6.47715 22 2 17.5228 2 12C2 6.47715 6.47715 2 12 2ZM12 4C7.58172 4 4 7.58172 4 12C4 16.4183 7.58172 20 12 20C16.4183 20 20 16.4183 20 12C20 7.58172 16.4183 4 12 4ZM12 11C12.5523 11 13 11.4477 13 12V15H13.5C14.0523 15 14.5 15.4477 14.5 16C14.5 16.5523 14.0523 17 13.5 17H10.5C9.94772 17 9.5 16.5523 9.5 16C9.5 15.4477 9.94772 15 10.5 15H11V13H10.5C9.94772 13 9.5 12.5523 9.5 12C9.5 11.4477 9.94772 11 10.5 11H12ZM11.75 7C12.4404 7 13 7.55964 13 8.25C13 8.94036 12.4404 9.5 11.75 9.5C11.0596 9.5 10.5 8.94036 10.5 8.25C10.5 7.55964 11.0596 7 11.75 7Z" fill="#262185"/>
                         </svg>
                         <span class="infoText"><?=$monthlyInfo?></span>
-                    </span>
-                </div>
-                <div class="formFields" id="paymentMethodFields">
-                    <h3><?=$this->t('Način plaćanja')?></h3>
-                    <span class="info"><?=$this->t('Izaberete jedan, više ili sve načine plaćanja')?></span>
-                    <div class="inputs">
-                        <div class="triggerContainer">
-                            <div class="trigger" data-method="1">
-                                <span>RSD</span>
-                            </div>
-                            <span><?=$this->t('Dinarski bankovni  transfer')?> </span>
-                        </div>
-                        <div class="triggerContainer">
-                            <div class="trigger" data-method="2">
-                                <img src="<?=FRONT_ASSET_URL?>/images/payment/sepa.png?v=0.0.1" alt="SEPA">
-                            </div>
-                            <span><?=$this->t('SEPA Međunarodni devizni transfer (samo za EU)')?> </span>
-                        </div>
-                        <div class="triggerContainer">
-                            <div class="trigger" data-method="3">
-                                <img class="wuImg" src="<?=FRONT_ASSET_URL?>/images/payment/WU.png?v=0.0.1" alt="WU">
-                            </div>
-                            <span><?=$this->t('Western Union - Međunarodni devizni transfer (ceo svet)')?> </span>
-                        </div>
-                        <div class="triggerContainer">
-                            <div class="trigger" data-method="4">
-                                <img src="<?=FRONT_ASSET_URL?>/images/payment/mg.png?v=0.0.1" alt="Moneygram">
-                            </div>
-                            <span><?=$this->t('MoneyGram - Međunarodni devizni transfer (ceo svet)')?> </span>
-                        </div>
                     </div>
+                </div>
+                <div class="donationCard">
+                    <fieldset>
+                        <legend><?=$this->t('Način plaćanja')?></legend>
+                        <p class="donationSubtitle"><?=$this->t('Izaberite jedan, više ili sve načine plaćanja')?></p>
+                        <div class="methodOptions" id="donationMethods">
+                            <label class="methodOption">
+                                <input type="checkbox" name="methods[]" value="1">
+                                <span class="methodName">RSD</span>
+                                <span class="methodDescription"><?=$this->t('Dinarski bankovni  transfer')?></span>
+                            </label>
+                            <label class="methodOption">
+                                <input type="checkbox" name="methods[]" value="2">
+                                <span class="methodName">SEPA</span>
+                                <span class="methodDescription"><?=$this->t('SEPA Međunarodni devizni transfer (samo za EU)')?></span>
+                            </label>
+                            <label class="methodOption">
+                                <input type="checkbox" name="methods[]" value="3">
+                                <span class="methodName">Western Union</span>
+                                <span class="methodDescription"><?=$this->t('Western Union - Međunarodni devizni transfer (ceo svet)')?></span>
+                            </label>
+                            <label class="methodOption">
+                                <input type="checkbox" name="methods[]" value="4">
+                                <span class="methodName">MoneyGram</span>
+                                <span class="methodDescription"><?=$this->t('MoneyGram - Međunarodni devizni transfer (ceo svet)')?></span>
+                            </label>
+                        </div>
+                    </fieldset>
                 </div>
             </div>
             <div id="donationFormActions">
                 <?php // Label and target follow the selected mode; defaults to monthly, which is
                       // also the only option when no one-time donation is possible. ?>
-                <button type="submit" class="buttonPrimary" data-umami-event="donor_click_donate" title="<?=$monthlyLabel?>"><?=$monthlyLabel?></button>
+                <button type="submit" class="buttonPrimary" disabled data-umami-event="donor_click_donate" title="<?=$monthlyLabel?>"><?=$monthlyLabel?></button>
             </div>
         </div>
     </form>
-    <template id="paymentTemplate">
-        <div class="formFields paymentInputContainer">
-            <h3></h3>
-            <div class="inputs">
-                <input class="amountInput" type="number" name="" placeholder="">
-                <div class="currencies">
-
-                </div>
-            </div>
-            <span class="info"><?=$this->t('Možete platiti bilo kojom valutom. Sistem prikazuje konvertovane vrednosti samo u Eurima i dinarima. Minimalni iznos je u vrednosti od 500 RSD.')?></span>
-        </div>
-    </template>
     <script type="application/json" id="donationExistingData"><?=json_encode([
         'projectId' => $block['existingProjectId'] ?? null,
         'paymentMethods' => $block['existingPaymentMethods'] ?? [],
+        'amount' => $block['existingAmount'] ?? null,
+        'currency' => $block['existingCurrency'] ?? null,
     ])?></script>
-    <script type="module" src="<?=FRONT_ASSET_URL?>/js/donate.js?v=1.0.1"></script>
+    <script type="module" src="<?=FRONT_ASSET_URL?>/js/donate.js?v=1.0.2"></script>
 <?php endif; ?>

@@ -127,119 +127,24 @@ main {
     }
   }
   &.education {
-    #donationFormFields {
-      background:var(--colorBlue);
-    }
-    #donationFormLogo {
-      * {
-        fill:var(--colorBlue);
-      }
-    }
-    .currency {
-      &.active {
-        background:var(--colorBlue);
-        color:white !important;
-      }
-    }
-    #frequencyFields {
-      .trigger {
-        padding:1.5rem;
-        border-radius:8px;
-        color:var(--colorBlue);
-        &.active {
-          background:Var(--colorBlue);
-          color:white !important;
-        }
-      }
-    }
-    #paymentMethodFields {
-      .trigger {
-        &:hover {
-          background:var(--colorBlue) !important;
-          color:white !important;
-        }
-        &.active {
-          background:var(--colorBlue) !important;
-          color:white !important;
-        }
-      }
+    --projectColor:var(--colorBlue);
+    --projectTextColor:white;
+    #donationFormLogo * {
+      fill:var(--colorBlue);
     }
   }
   &.repression {
-    #donationFormFields {
-      background:var(--colorGreen);
-    }
-    #donationFormLogo {
-      * {
-        fill:#2B6F0A;
-      }
-    }
-    .currency {
-      &.active {
-        background:var(--colorGreen);
-        color:white !important;
-      }
-    }
-    #frequencyFields {
-      .trigger {
-        padding:1.5rem;
-        border-radius:8px;
-        &.active {
-          background:var(--colorGreen);
-          color:var(--colorDarkBlue);
-          border:1px solid var(--colorGreen) !important;
-        }
-      }
-    }
-    #paymentMethodFields {
-      .trigger {
-        &:hover {
-          background:var(--colorGreen) !important;
-        }
-        &.active {
-          background:var(--colorGreen) !important;
-          border:1px solid var(--colorGreen) !important;
-        }
-      }
+    --projectColor:var(--colorGreen);
+    --projectTextColor:var(--colorDarkBlue);
+    #donationFormLogo * {
+      fill:#2B6F0A;
     }
   }
   &.allProjects {
-    #donationFormFields {
-      background:var(--colorDarkBlue);
-    }
-    #donationFormLogo {
-      * {
-        fill:var(--colorDarkBlue);
-      }
-    }
-    .currency {
-      &.active {
-        background:var(--colorDarkBlue);
-        color:white !important;
-      }
-    }
-    #frequencyFields {
-      .trigger {
-        padding:1.5rem;
-        border-radius:8px;
-        color:var(--colorDarkBlue);
-        &.active {
-          background:Var(--colorDarkBlue);
-          color:white !important;
-        }
-      }
-    }
-    #paymentMethodFields {
-      .trigger {
-        &:hover {
-          background:var(--colorDarkBlue) !important;
-          color:white !important;
-        }
-        &.active {
-          background:var(--colorDarkBlue) !important;
-          color:white !important;
-        }
-      }
+    --projectColor:var(--colorDarkBlue);
+    --projectTextColor:white;
+    #donationFormLogo * {
+      fill:var(--colorDarkBlue);
     }
   }
   &.active {
@@ -304,176 +209,258 @@ main {
     #donationFormFields {
       margin-top:3rem;
       padding:2rem;
+      background:var(--projectColor);
       border-radius:10px;
+      @media(max-width:768px) {
+        padding:1rem;
+      }
       display:flex;
       flex-direction:column;
       gap:1rem;
-      .formFields {
-        background:white;
-        padding:1.5rem;
-        border-radius:10px;
-        h3 {
-          @include typography.type(h4);
-          color: var(--colorDarkBlue);
-        }
-        .info {
-          display:block;
-          @include typography.type(caption);
-          color: var(--colorDarkBlue);
-        }
-        .info.withIcon {
-          display:flex;
-          align-items:center;
-          gap:0.75rem;
-          @media(max-width:768px) {
-            align-items:flex-start;
-          }
-          svg {
-            flex:0 0 auto;
-          }
-          .infoText {
-            flex:1;
-          }
-        }
-      }
-      #frequencyFields {
-        .inputs {
-          display:grid;
-          grid-template-columns:1fr 1fr;
-          gap:1rem;
-          margin-top:1.5rem;
-          margin-bottom:1.5rem;
-          @media(max-width:960px) {
-            grid-template-columns:1fr;
-          }
-          .trigger {
-            opacity:40%;
-            cursor:pointer;
-            transition:0.3s ease all;
-            border:1px solid var(--colorBlue);
-            color:var(--colorDarkBlue);
-            font-weight:600;
-            &:hover {
-              opacity:100%;
-            }
-            &.active {
-              opacity:100%;
-            }
-          }
-        }
-      }
-      #paymentMethodFields {
-        input {
-          &[type="checkbox"] {
-            display:none;
-          }
-        }
-        .inputs {
-          display:grid;
-          grid-template-columns:1fr 1fr 1fr 1fr;
-          gap:1rem;
-          @media(max-width:960px) {
-            grid-template-columns:1fr;
-          }
-        }
-        .triggerContainer {
-          display:flex;
-          flex-direction:column;
-          gap:0.5rem;
-          &> span {
-            @include typography.type(caption);
-            color: var(--colorDarkBlue);
-          }
-        }
-        .info {
-          margin-top:1rem;
-          margin-bottom:1rem;
-          display:block;
-        }
-        .trigger {
-          height:75px;
-          display:flex;
-          align-items:center;
-          justify-content:center;
-          padding:1.5rem;
-          background:white;
-          border:1px solid  var(--colorDarkBlue);
-          border-radius:8px;
-          color:var(--colorDarkBlue);
-          transition:0.3s ease all;
-          cursor:pointer;
-          font-weight:600;
-        }
-      }
-      .paymentInputContainer {
-        .inputs {
-          display:flex;
-          gap:1rem;
-          margin-top:1rem;
-          margin-bottom:1rem;
-          @media(max-width:960px) {
-            flex-direction:column;
-          }
-          input {
-            &[type="number"] {
-              padding: 1rem 1.5rem;
-              border: 1px solid var(--colorDarkBlue);
-              border-radius: 8px;
-              color: var(--colorDarkBlue);
-              flex:1;
-              outline:none;
-              @include typography.type(h3);
-              font-weight:bold;
-              &::placeholder {
-                color:Var(--colorDarkBlue);
-                opacity:50%;
-                font-weight:normal;
-                @include typography.type(h4);
-              }
-            }
-            &[type="radio"] {
-              display:none;
-            }
-          }
-          .currencies {
-            display:flex;
-            gap:1rem;
-            .currency {
-              padding:1rem 2rem;
-              border:1px solid var(--colorDarkBlue);
-              display:flex;
-              align-items:center;
-              justify-content:center;
-              @include typography.type(nav);
-              font-weight:600;
-              border-radius:10px;
-              cursor:pointer;
-              color:var(--colorDarkBlue);
-              transition:0.3s ease all;
-              &.active {
-                border:1px solid transparent;
-              }
-            }
-          }
-        }
-      }
     }
     #donationFormActions {
       display:flex;
       gap:1rem;
-      margin-top:3rem;
+      margin-top:2rem;
       a {
         padding-top:0.5rem;
         padding-bottom:0.5rem;
       }
     }
   }
-}
 
-.wuImg {
-  width:122px;
-  height:30px;
-  object-fit:contain;
+  .donationCard {
+    background:white;
+    padding:1.5rem;
+    border-radius:10px;
+  }
+  .donationCard fieldset {
+    margin:0;
+    padding:0;
+    border:none;
+    min-width:0;
+  }
+  .donationCard legend,
+  .donationCard .donationLabel {
+    display:block;
+    padding:0;
+    font-size:1.125rem;
+    font-weight:600;
+    line-height:1.4;
+    color:var(--colorDarkBlue);
+  }
+  .donationCard .donationLabel {
+    margin-top:1rem;
+  }
+  .modeOptions {
+    display:grid;
+    grid-template-columns:repeat(auto-fit, minmax(8rem, 1fr));
+    gap:1rem;
+    margin-top:1rem;
+  }
+  .modeOption,
+  .methodOption,
+  .currencySwitch label {
+    position:relative;
+    cursor:pointer;
+  }
+  .modeOption input,
+  .methodOption input,
+  .currencySwitch input {
+    // Hidden but still focusable, so the options work from the keyboard.
+    position:absolute;
+    opacity:0;
+    pointer-events:none;
+  }
+  .modeOption span {
+    display:block;
+    padding:1.25rem 1.5rem;
+    border:2px solid #CFCBEA;
+    border-radius:6px;
+    font-size:1.125rem;
+    font-weight:600;
+    line-height:1.4;
+    color:#5E5A85;
+    transition:0.3s ease all;
+  }
+  .modeOption:hover span {
+    border-color:var(--projectColor);
+  }
+  .modeOption input:checked + span {
+    background:var(--projectColor);
+    border-color:var(--projectColor);
+    color:var(--projectTextColor);
+  }
+  .amountField {
+    display:flex;
+    align-items:center;
+    gap:0.75rem;
+    margin-top:0.75rem;
+    padding:0.5rem 0.625rem 0.5rem 1.25rem;
+    border:2px solid #CFCBEA;
+    border-radius:8px;
+  }
+  .amountField:focus-within {
+    border-color:var(--projectColor);
+  }
+  .amountField input[type=number] {
+    flex:1;
+    min-width:0;
+    padding:0.375rem 0;
+    border:none;
+    outline:none;
+    background:transparent;
+    font-family:inherit;
+    font-size:1.125rem;
+    font-weight:600;
+    line-height:1.4;
+    color:var(--colorDarkBlue);
+    appearance:textfield;
+  }
+  .amountField input[type=number]::-webkit-inner-spin-button {
+    appearance:none;
+    margin:0;
+  }
+  .amountField input[type=number]::placeholder {
+    color:#5E5A85;
+    opacity:1;
+    font-weight:400;
+  }
+  .currencySwitch {
+    display:flex;
+    flex:0 0 auto;
+    padding:0.25rem;
+    border-radius:6px;
+    background:var(--colorBackgroundGray);
+  }
+  .currencySwitch span {
+    display:block;
+    padding:0.25rem 0.75rem;
+    border-radius:4px;
+    font-size:0.875rem;
+    font-weight:600;
+    line-height:1.5;
+    color:#5E5A85;
+    transition:0.3s ease all;
+  }
+  .currencySwitch input:checked + span {
+    background:var(--colorDarkBlue);
+    color:white;
+  }
+  .donationHint {
+    margin-top:0.75rem;
+    font-size:0.875rem;
+    line-height:1.4;
+    color:#5E5A85;
+  }
+  .amountPresets {
+    display:flex;
+    flex-wrap:wrap;
+    gap:0.5rem;
+    margin-top:0.75rem;
+  }
+  .amountPresets button {
+    padding:0.375rem 1rem;
+    border:none;
+    border-radius:999px;
+    background:var(--colorBackgroundGray);
+    font-family:inherit;
+    font-size:1rem;
+    font-weight:600;
+    line-height:1.4;
+    color:var(--colorDarkBlue);
+    cursor:pointer;
+    transition:0.3s ease all;
+  }
+  .amountPresets button:not(:disabled):hover,
+  .amountPresets button.active:not(:disabled) {
+    background:var(--colorDarkBlue);
+    color:white;
+  }
+  .amountPresets button:disabled {
+    opacity:0.4;
+    cursor:not-allowed;
+  }
+  .donationInfo {
+    display:flex;
+    align-items:center;
+    gap:0.75rem;
+    margin-top:1rem;
+    font-size:0.8125rem;
+    line-height:1.4;
+    color:var(--colorDarkBlue);
+  }
+  .donationInfo svg {
+    flex:0 0 auto;
+  }
+  .donationInfo svg path {
+    fill:var(--colorDarkBlue);
+  }
+  .donationSubtitle {
+    margin-top:0.5rem;
+    font-size:0.8125rem;
+    line-height:1.4;
+    color:var(--colorDarkBlue);
+  }
+  .methodOptions {
+    display:grid;
+    grid-template-columns:repeat(4, 1fr);
+    gap:1rem;
+    margin-top:0.75rem;
+  }
+  .methodName {
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    height:70px;
+    padding:0 0.5rem;
+    border:1px solid var(--colorDarkBlue);
+    border-radius:4px;
+    font-size:1rem;
+    font-weight:600;
+    line-height:1.4;
+    text-align:center;
+    color:var(--colorDarkBlue);
+    transition:0.3s ease all;
+  }
+  .methodOption:hover .methodName {
+    box-shadow:inset 0 0 0 1px var(--colorDarkBlue);
+  }
+  .methodOption input:checked + .methodName {
+    background:var(--projectColor);
+    border-color:var(--projectColor);
+    color:var(--projectTextColor);
+  }
+  .methodDescription {
+    display:block;
+    margin-top:0.75rem;
+    font-size:0.75rem;
+    line-height:1.4;
+    color:var(--colorDarkBlue);
+  }
+  .modeOption input:focus-visible + span,
+  .methodOption input:focus-visible + .methodName,
+  .currencySwitch input:focus-visible + span,
+  .amountPresets button:focus-visible {
+    outline:2px solid var(--colorOrange);
+    outline-offset:2px;
+  }
+  #donationFormActions .buttonPrimary {
+    padding:0.875rem 1.5rem;
+    font-size:1.125rem;
+  }
+  @media(max-width:768px) {
+    .donationCard {
+      padding:1.25rem 1rem;
+    }
+    .methodOptions {
+      grid-template-columns:repeat(2, minmax(0, 1fr));
+    }
+    .modeOption span {
+      padding:1rem 0.75rem;
+      font-size:1rem;
+    }
+  }
 }
 
 // "Barič support" note: on the education card and at the top of the donation form.

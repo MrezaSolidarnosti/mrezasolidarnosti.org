@@ -156,6 +156,24 @@ final class StatisticsTest extends IntegrationTestCase
         self::assertSame(4000 + 11750 + 50000, $stats['totalPledged']);
     }
 
+    public function testMethodsSharingATotalCountAsOnePledge(): void
+    {
+        $project = $this->createProject('MSP');
+        $period = $this->createPeriod($project);
+        $donor = $this->createDonor();
+        $this->createDonorPaymentMethod($donor, $project, type: 1, monthly: true, amount: 5000, sharedAmount: true);
+        $this->createDonorPaymentMethod($donor, $project, type: 2, monthly: true, amount: 0, currency: 2, sharedAmount: true);
+        // Paid by wire, the method without an amount of its own: it still uses up the total.
+        $wire = $this->createTransaction($donor, $this->createBeneficiary(), $project, $period, 2000, Transaction::STATUS_CONFIRMED);
+        $wire->paymentType = 2;
+        $this->em()->flush();
+
+        $stats = $this->stats(null);
+
+        self::assertSame(5000, $stats['monthlyPledged']);
+        self::assertSame(3000, $stats['remainingMonthlyPledged']);
+    }
+
     public function testADeletedDonorHasNoPledgeLeftToCount(): void
     {
         // A pledge is a promise about the future, so a deleted donor has none — the two
