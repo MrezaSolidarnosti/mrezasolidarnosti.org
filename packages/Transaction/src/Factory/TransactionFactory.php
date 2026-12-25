@@ -36,9 +36,11 @@ class TransactionFactory extends AbstractFactory
             $transaction->paymentType = $match['paymentType'];
             $transaction->accountNumber = $match['accountNumber'] ?? null;
             $transaction->instructions = $match['instructions'] ?? null;
-            // The staff form only posts RSD; what the donor has to send is in EUR.
+            // Staff type the amount the donor will send, so for a foreign transfer it is in EUR.
+            // `amount` is always RSD: every limit and total adds it up as such.
             if ($transaction->paymentType !== \Solidarity\Donor\Entity\PaymentMethod::TYPE_BANK_TRANSFER) {
-                $transaction->amountEur = (int) round($transaction->getDisplayAmount());
+                $transaction->amountEur = (int) $data['amount'];
+                $transaction->amount = Transaction::eurToRsd($transaction->amountEur);
             }
         }
 
