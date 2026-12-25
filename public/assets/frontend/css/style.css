@@ -2811,7 +2811,7 @@ strong {
 #paymentDialog #paymentInfo #paymentInfoData .column .inputContainer .inputWrapper {
   position: relative;
 }
-#paymentDialog #paymentInfo #paymentInfoData .column .inputContainer .inputWrapper input {
+#paymentDialog #paymentInfo #paymentInfoData .column .inputContainer .inputWrapper input, #paymentDialog #paymentInfo #paymentInfoData .column .inputContainer .inputWrapper textarea {
   padding: 0.5rem 3rem 0.5rem 1rem;
   background: white;
   border-radius: 10px;
@@ -2823,9 +2823,17 @@ strong {
   color: var(--colorDarkBlue);
 }
 @media (max-width: 1150px) {
-  #paymentDialog #paymentInfo #paymentInfoData .column .inputContainer .inputWrapper input {
+  #paymentDialog #paymentInfo #paymentInfoData .column .inputContainer .inputWrapper input, #paymentDialog #paymentInfo #paymentInfoData .column .inputContainer .inputWrapper textarea {
     width: 100%;
   }
+}
+#paymentDialog #paymentInfo #paymentInfoData .column .inputContainer .inputWrapper textarea {
+  display: block;
+  width: 100%;
+  font-family: inherit;
+  box-sizing: border-box;
+  resize: none;
+  overflow: hidden;
 }
 #paymentDialog #paymentInfo #paymentInfoData .column .inputContainer .inputWrapper .copyInput {
   position: absolute;
@@ -2894,6 +2902,45 @@ strong {
     transform: scale(1);
   }
 }
+#instructionsPrint {
+  display: none;
+}
+
+@media print {
+  body.printingInstructions {
+    overflow: visible;
+    height: auto;
+    background: white;
+  }
+  body.printingInstructions > *:not(#instructionsPrint) {
+    display: none !important;
+  }
+  body.printingInstructions #instructionsPrint {
+    display: block;
+    color: black;
+    font-size: 12pt;
+  }
+  #instructionsPrint h1 {
+    font-size: 18pt;
+    margin-bottom: 1.5rem;
+  }
+  #instructionsPrint > div {
+    margin-bottom: 1rem;
+    break-inside: avoid;
+  }
+  #instructionsPrint span, #instructionsPrint strong, #instructionsPrint img {
+    display: block;
+  }
+  #instructionsPrint strong {
+    font-weight: bold;
+    white-space: pre-line;
+  }
+  #instructionsPrint img {
+    width: 45mm;
+    height: auto;
+  }
+}
+
 #loadMoreContainer {
   background: var(--colorDarkBlue);
   padding-bottom: 3rem;

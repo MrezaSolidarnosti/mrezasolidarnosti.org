@@ -96,13 +96,14 @@ class Transaction
 
     /**
      * Returns amount in original currency for display (EUR for non-RSD payment types).
+     * `amount` is always RSD; rows staff made before amountEur was filled in have 0 there.
      */
     public function getDisplayAmount(): float
     {
         if ($this->paymentType === 1) {
             return $this->amount;
         }
-        return self::rsdToEur($this->amount);
+        return ($this->amountEur ?? 0) ?: self::rsdToEur($this->amount);
     }
 
     /**

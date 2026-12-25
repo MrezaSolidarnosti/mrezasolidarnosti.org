@@ -325,7 +325,8 @@ class Donor extends TableView
                 // Through the school: a beneficiary has no city of their own. School-less (MSPR)
                 // beneficiaries, and any school without one, fall back to Beograd.
                 'city' => $transaction->beneficiary?->school?->city?->name ?: 'Beograd',
-                'amount' => number_format($transaction->amount, 0),
+                'amount' => number_format($transaction->getDisplayAmount(), 0),
+                'currency' => $transaction->getDisplayCurrency(),
                 'referenceCode' => $transaction->getReferenceCode(),
                 'createdAt' => $transaction->getCreatedAt()->format('d.m.Y'),
                 'expiresAt' => $transaction->status === Transaction::STATUS_NEW ?
@@ -343,6 +344,9 @@ class Donor extends TableView
                 // Withheld once the instruction can no longer be paid; the reference code
                 // stays so the donor can still match it against their bank statement.
                 'accountNumber' => $transaction->isPayable() ? $transaction->accountNumber : null,
+                // Where a foreign transfer goes: IBAN, SWIFT and so on, as free text. It has no
+                // accountNumber. Withheld for the same reason.
+                'paymentDetails' => $transaction->isPayable() ? ($transaction->instructions ?: null) : null,
                 'qrCode' => $qr
             ];
         }

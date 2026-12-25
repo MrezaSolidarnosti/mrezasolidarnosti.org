@@ -176,6 +176,30 @@ final class CreateTransactionTest extends IntegrationTestCase
         self::assertSame(100, $transaction->amountEur);
     }
 
+    public function testAStaffMadeWireTransferStoresItsEurAmountToo(): void
+    {
+        // The admin form posts dinars and no payment type.
+        $project = $this->createProject('MSPR');
+        $period = $this->createPeriod($project);
+        $donor = $this->createDonor();
+        $this->createDonorPaymentMethod($donor, $project, type: self::WIRE);
+        $beneficiary = $this->createBeneficiary();
+        $this->createBeneficiaryPaymentMethod(
+            $beneficiary, type: self::WIRE, accountNumber: null, wireInstructions: 'SWIFT: TESTRS22'
+        );
+
+        $id = \Solidarity\Transaction\Factory\TransactionFactory::compileEntityForCreate([
+            'amount' => 11750, 'amountEur' => 0, 'status' => Transaction::STATUS_NEW,
+            'donor' => $donor->getId(), 'project' => $project->getId(),
+            'period' => $period->getId(), 'beneficiary' => $beneficiary->getId(),
+        ], $this->em());
+
+        $transaction = $this->em()->find(Transaction::class, $id);
+        self::assertSame(11750, $transaction->amount);
+        self::assertSame(100, $transaction->amountEur);
+        self::assertSame('SWIFT: TESTRS22', $transaction->instructions);
+    }
+
     public function testLargeDonationRaisesBreakThresholdToTenThousand(): void
     {
         $project = $this->createProject('MSPR');
