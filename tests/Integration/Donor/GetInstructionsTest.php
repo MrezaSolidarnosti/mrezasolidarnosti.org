@@ -70,6 +70,7 @@ final class GetInstructionsTest extends IntegrationTestCase
         foreach ([
             'id', 'beneficiaryName', 'amount', 'referenceCode', 'createdAt', 'expiresAt',
             'status', 'projectId', 'paymentType', 'accountNumber', 'qrCode', 'city',
+            'paymentDetails', 'currency',
         ] as $key) {
             self::assertArrayHasKey($key, $item);
         }
@@ -113,6 +114,35 @@ final class GetInstructionsTest extends IntegrationTestCase
         self::assertSame(self::ACCOUNT, $live['accountNumber']);
         self::assertNull($dead['accountNumber']);
         self::assertNotEmpty($dead['referenceCode']);
+    }
+
+    public function testAForeignTransferCarriesItsPaymentDetailsWhilePayable(): void
+    {
+        // Its destination is the free text, not accountNumber: without it there is nowhere to pay.
+        [$openDonor, $open] = $this->instruction(paymentType: self::WIRE);
+        [$expiredDonor, $expired] = $this->instruction(status: Transaction::STATUS_EXPIRED, paymentType: self::WIRE);
+        $open->instructions = $expired->instructions = "IBAN: RS00\nSWIFT: TEST";
+        $this->em()->flush();
+
+        self::assertSame("IBAN: RS00\nSWIFT: TEST", $this->fetch($openDonor->getId())['items'][0]['paymentDetails']);
+        self::assertNull($this->fetch($expiredDonor->getId())['items'][0]['paymentDetails']);
+    }
+
+    public function testAForeignTransferIsShownInEurosNotInTheDinarsItIsStoredIn(): void
+    {
+        [$donor, $transaction] = $this->instruction(amount: 11750, paymentType: self::WIRE);
+        $transaction->amountEur = 100;
+        // Made by staff before the euro amount was filled in.
+        [$oldDonor] = $this->instruction(amount: 23500, paymentType: self::WIRE);
+        [$bankDonor] = $this->instruction(amount: 11750);
+        $this->em()->flush();
+
+        $money = fn (Donor $d) => array_intersect_key(
+            $this->fetch($d->getId())['items'][0], ['amount' => 1, 'currency' => 1]
+        );
+        self::assertSame(['amount' => '100', 'currency' => 'EUR'], $money($donor));
+        self::assertSame(['amount' => '200', 'currency' => 'EUR'], $money($oldDonor));
+        self::assertSame(['amount' => '11,750', 'currency' => 'RSD'], $money($bankDonor));
     }
 
     public function testABankTransferGetsAQrCodeAndAWireTransferDoesNot(): void

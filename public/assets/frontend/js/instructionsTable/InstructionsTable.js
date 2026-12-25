@@ -77,7 +77,7 @@ export default class InstructionsTable {
 
         this.copyInputsInDialog.forEach((button) => {
             button.addEventListener('click', () => {
-               const input = button.parentElement.querySelector('input');
+               const input = button.parentElement.querySelector('input, textarea');
                if(input) {
                 this.copyToClipboard(input.value, button);
                }
@@ -130,60 +130,48 @@ export default class InstructionsTable {
             this.overlay.classList.remove('active');
             document.body.classList.remove('freeze');
             this.paymentDialog.classList.remove('active');
+            this.#clearPrintSheet();
         });
-        this.printButton.addEventListener('click', () => {
-            const iframe = document.createElement('iframe');
-            iframe.style.position = 'fixed';
-            iframe.style.right = '0';
-            iframe.style.bottom = '0';
-            iframe.style.width = '0';
-            iframe.style.height = '0';
-            iframe.style.border = '0';
-            document.body.appendChild(iframe);
+        this.printButton.addEventListener('click', () => this.#print());
+    }
 
-
-            // The server withholds accountNumber once an instruction is no longer payable.
-            const printAccountNum = (this.activeInstruction.paymentType === 1 || this.activeInstruction.paymentType === 2)
-                && !!this.activeInstruction.accountNumber;
-            const printQR = this.activeInstruction.paymentType === 1;
-            const printRefCode = this.activeInstruction.paymentType === 1;
-            const doc = iframe.contentWindow.document;
-            doc.open();
-            doc.write(`<!DOCTYPE html><html><head>
-            <style>img{width:150px;height:auto;}body {display:flex;flex-direction:column;gap:1rem;}.inputContainer{display:flex;flex-direction:column;gap:0.5rem;} input {border:1px solid black;outline:none;}</style>
-    </head><body>
-        <div class="inputContainer">
-           <label>
-                ${Translator.translate('Beneficiary name:')}
-            </label>
-            <input type="text" value="${this.activeInstruction.beneficiaryName}">
-        </div>
-        <div class="inputContainer">
-           <label>
-                ${Translator.translate('City:')}
-            </label>
-            <input type="text" value="${this.activeInstruction.city ?? 'Beograd'}">
-        </div>
-        <div class="inputContainer">
-           <label>
-                ${Translator.translate('Amount:')}
-            </label>
-          <input type="text" value="${this.activeInstruction.amount} ${this.activeInstruction.paymentType === 1 ? 'RSD' : 'EUR'}">
-        </div>
-        ${printAccountNum ? '<div class="inputContainer"><label>' + Translator.translate('Bank account number:') + '</label><input type="text" value="' + this.activeInstruction.accountNumber +'"></div>' : ''}
-        ${printRefCode ? '<div class="inputContainer"><label>' + Translator.translate('Payment reference:') + '</label><input type="text" value="' + this.activeInstruction.referenceCode +'"></div>' : ''}
-        ${printQR ? '<p>' + Translator.translate('Or scan the NBS QR code:') + '</p><img src="' + this.activeInstruction.qrCode  +'">' : ''}
-</body></html>`);
-
-            doc.close();
-
-            // wait for stylesheet/images before printing
-            iframe.onload = () => {
-                iframe.contentWindow.focus();
-                iframe.contentWindow.print();
-                setTimeout(() => iframe.remove(), 1000); // cleanup after print dialog
-            };
+    /**
+     * Prints the fields the dialog is showing, as plain text. The sheet belongs to this page and
+     * style.css hides the rest of the page while printing: a hidden iframe printed blank.
+     */
+    async #print() {
+        this.#clearPrintSheet();
+        const sheet = document.createElement('div');
+        sheet.id = 'instructionsPrint';
+        const title = document.createElement('h1');
+        title.textContent = this.paymentDialog.querySelector('h2').textContent;
+        sheet.appendChild(title);
+        // refNum is for the donor to fill in, not part of the instruction.
+        this.paymentDialog.querySelectorAll('.inputContainer:not(.hidden):not(.refNum)').forEach((container) => {
+            const row = document.createElement('div');
+            const label = document.createElement('span');
+            label.textContent = container.querySelector('label').textContent;
+            row.appendChild(label);
+            const image = container.querySelector('img');
+            if(image) {
+                row.appendChild(image.cloneNode());
+                row.lastChild.removeAttribute('id');
+            } else {
+                const value = document.createElement('strong');
+                value.textContent = container.querySelector('input, textarea').value;
+                row.appendChild(value);
+            }
+            sheet.appendChild(row);
         });
+        document.body.appendChild(sheet);
+        document.body.classList.add('printingInstructions');
+        await Promise.allSettled([...sheet.querySelectorAll('img')].map((image) => image.decode()));
+        window.print();
+    }
+
+    #clearPrintSheet() {
+        document.getElementById('instructionsPrint')?.remove();
+        document.body.classList.remove('printingInstructions');
     }
 
     getMessageElement(message, type) {
@@ -223,7 +211,7 @@ export default class InstructionsTable {
     #renderDesktopItem(instruction, index) {
         const tr = document.createElement('tr');
         Object.keys(instruction).forEach((instructionKey) => {
-            const skipKeys = ['expiresAt', 'projectId', 'id', 'paymentType', 'accountNumber', 'qrCode', 'city'];
+            const skipKeys = ['expiresAt', 'projectId', 'id', 'paymentType', 'accountNumber', 'paymentDetails', 'currency', 'qrCode', 'city'];
             if (skipKeys.includes(instructionKey)) {
                 return;
             }
@@ -256,6 +244,8 @@ export default class InstructionsTable {
                 } else {
                     td.textContent = instruction[instructionKey];
                 }
+            } else if(instructionKey === 'amount') {
+                td.textContent = `${instruction.amount} ${instruction.currency}`;
             } else {
                 td.textContent = instruction[instructionKey];
             }
@@ -379,7 +369,6 @@ export default class InstructionsTable {
             const refNumInput = this.paymentDialog.querySelector('#refNumInput');
             const refCodeInput = this.paymentDialog.querySelector('#refCodeInput');
             const qrCodeImage = this.paymentDialog.querySelector('#qrCodeImage');
-            let currency = 'RSD';
 
             // Poziv na broj belongs to the dinarski transfer only; the foreign-currency
             // methods have no such field on their payment slips.
@@ -395,7 +384,6 @@ export default class InstructionsTable {
                     qrCodeImage.src = instruction.qrCode;
                     break;
                 case 2:
-                    currency = 'EUR';
                     accNumInput.value = instruction.accountNumber;
                     accNumInput.parentElement.parentElement.classList.remove('hidden');
                     refNumInput.parentElement.parentElement.classList.add('hidden');
@@ -403,13 +391,11 @@ export default class InstructionsTable {
                     qrCodeImage.src = instruction.qrCode;
                     break;
                 case 3:
-                    currency = 'EUR';
                     accNumInput.parentElement.parentElement.classList.add('hidden');
                     refNumInput.parentElement.parentElement.classList.remove('hidden');
                     qrCodeImage.parentElement.parentElement.classList.add('hidden');
                     break;
                 case 4:
-                    currency = 'EUR';
                     accNumInput.parentElement.parentElement.classList.add('hidden');
                     refNumInput.parentElement.parentElement.classList.add('hidden');
                     qrCodeImage.parentElement.parentElement.classList.add('hidden');
@@ -422,11 +408,18 @@ export default class InstructionsTable {
                 accNumInput.parentElement.parentElement.classList.add('hidden');
             }
 
+            const detailsInput = this.paymentDialog.querySelector('#paymentDetailsInput');
+            detailsInput.value = instruction.paymentDetails ?? '';
+            detailsInput.parentElement.parentElement.classList.toggle('hidden', !instruction.paymentDetails);
+            // As tall as its text, so that no line of it is hidden behind a scrollbar.
+            detailsInput.style.height = 'auto';
+            detailsInput.style.height = `${detailsInput.scrollHeight}px`;
+
             nameInput.value = instruction.beneficiaryName;
             if (cityInput) {
                 cityInput.value = instruction.city ?? 'Beograd';
             }
-            amountInput.value = instruction.amount + ` ${currency}`;
+            amountInput.value = `${instruction.amount} ${instruction.currency}`;
             paymentInfoLogo.innerHTML = logo;
 
         });
@@ -496,7 +489,7 @@ export default class InstructionsTable {
             const amountTR = this.#table.querySelector('tr:nth-of-type(2)');
             const amountTD = document.createElement('td');
             if(isNew) amountTD.classList.add('new');
-            amountTD.textContent = instruction.amount;
+            amountTD.textContent = `${instruction.amount} ${instruction.currency}`;
             amountTR.appendChild(amountTD);
 
             const referenceTR = this.#table.querySelector('tr:nth-of-type(3)');
