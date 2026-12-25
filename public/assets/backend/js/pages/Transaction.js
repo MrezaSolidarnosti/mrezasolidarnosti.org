@@ -210,12 +210,7 @@ export default class Educator extends CrudPage {
                         <strong>Način plaćanja:</strong> ${data.data.paymentTypeLabel}<br>
                         <strong>Detalji:</strong> ${detail}`;
                     if (data.data.maxAmount !== undefined) {
-                        html += `<br><strong>Dozvoljeni iznos:</strong> 0 - ${data.data.maxAmount.toLocaleString('sr-RS')} ${data.data.currency}`;
-                    }
-                    // Only when creating: a saved amount is read-only and always in RSD.
-                    const amountInput = context.querySelector('[name="amount"]');
-                    if (amountInput && !amountInput.readOnly && !amountInput.disabled) {
-                        html += `<br><strong>Iznos upiši u valuti:</strong> ${data.data.currency}`;
+                        html += `<br><strong>Dozvoljeni iznos:</strong> 0 - ${data.data.maxAmount.toLocaleString('sr-RS')} RSD`;
                     }
                     html += `</div>`;
                     previewEl.innerHTML = html;
