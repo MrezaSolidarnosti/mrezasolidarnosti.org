@@ -334,9 +334,6 @@ class TransactionController extends AjaxCrudController
             // the same type that will actually be saved.
             $project = $projectId ? $this->project->getById($projectId) : null;
             $result = \Solidarity\Transaction\Factory\TransactionFactory::matchPaymentType($donor, $beneficiary, $project);
-            $isForeign = $result['paymentType'] !== \Solidarity\Beneficiary\Entity\PaymentMethod::TYPE_BANK_TRANSFER;
-            // What the form's amount is typed in - see TransactionFactory::compileEntityForCreate().
-            $result['currency'] = $isForeign ? 'EUR' : 'RSD';
             $result['paymentTypeLabel'] = \Solidarity\Beneficiary\Entity\PaymentMethod::getHrType($result['paymentType']);
 
             if ($project && $periodId) {
@@ -394,11 +391,6 @@ class TransactionController extends AjaxCrudController
                     $result['beneficiaryLeftover'] = $beneficiaryLeftover;
                     $result['perPersonLeftover'] = $perPersonLeftover;
                     $result['maxAmount'] = max(0, min($donorLeftover, $beneficiaryLeftover, $perPersonLeftover));
-                    if ($isForeign) {
-                        $result['maxAmount'] = (int) floor(
-                            \Solidarity\Transaction\Entity\Transaction::rsdToEur($result['maxAmount'])
-                        );
-                    }
                 }
             }
 

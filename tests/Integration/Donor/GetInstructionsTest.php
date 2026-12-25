@@ -128,12 +128,13 @@ final class GetInstructionsTest extends IntegrationTestCase
         self::assertNull($this->fetch($expiredDonor->getId())['items'][0]['paymentDetails']);
     }
 
-    public function testAForeignTransferIsShownInEurosNotInTheDinarsItIsStoredIn(): void
+    public function testAForeignTransferIsShownInEurosHoweverItWasMade(): void
     {
         [$donor, $transaction] = $this->instruction(amount: 11750, paymentType: self::WIRE);
         $transaction->amountEur = 100;
-        // No euro amount stored: converted from the dinars.
-        [$oldDonor] = $this->instruction(amount: 23500, paymentType: self::WIRE);
+        // Made by staff: the euros are in amount, exactly as typed.
+        [$staffDonor] = $this->instruction(amount: 100, paymentType: self::WIRE);
+        [$bigStaffDonor] = $this->instruction(amount: 600, paymentType: self::WIRE);
         [$bankDonor] = $this->instruction(amount: 11750);
         $this->em()->flush();
 
@@ -141,7 +142,8 @@ final class GetInstructionsTest extends IntegrationTestCase
             $this->fetch($d->getId())['items'][0], ['amount' => 1, 'currency' => 1]
         );
         self::assertSame(['amount' => '100', 'currency' => 'EUR'], $money($donor));
-        self::assertSame(['amount' => '200', 'currency' => 'EUR'], $money($oldDonor));
+        self::assertSame(['amount' => '100', 'currency' => 'EUR'], $money($staffDonor));
+        self::assertSame(['amount' => '600', 'currency' => 'EUR'], $money($bigStaffDonor));
         self::assertSame(['amount' => '11,750', 'currency' => 'RSD'], $money($bankDonor));
     }
 

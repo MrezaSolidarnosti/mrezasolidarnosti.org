@@ -96,14 +96,13 @@ class Transaction
 
     /**
      * Returns amount in original currency for display (EUR for non-RSD payment types).
-     * `amount` is always RSD; amountEur is what the donor was asked to send.
      */
     public function getDisplayAmount(): float
     {
         if ($this->paymentType === 1) {
             return $this->amount;
         }
-        return ($this->amountEur ?? 0) ?: self::rsdToEur($this->amount);
+        return self::rsdToEur($this->amount);
     }
 
     /**

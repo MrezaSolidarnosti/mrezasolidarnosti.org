@@ -212,8 +212,7 @@ final class PaymentMethodPreviewTest extends TransactionControllerTestCase
         $data = $this->preview()['data'];
 
         self::assertSame(Transaction::eurToRsd(100), $data['donorLeftover']);
-        self::assertSame(100, $data['maxAmount']);
-        self::assertSame('EUR', $data['currency']);
+        self::assertSame(11750, $data['maxAmount']);
     }
 
     public function testAnExhaustedPledgeShowsZeroRatherThanANegativeNumber(): void

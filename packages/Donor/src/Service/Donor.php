@@ -301,6 +301,24 @@ class Donor extends TableView
         $this->repo->updateDonationData($filteredData);
     }
 
+    /**
+     * What the donor has to send, in the instruction's own currency.
+     *
+     * A foreign transfer the allocator made holds dinars in `amount` and the euros in
+     * `amountEur`. One staff made by hand holds the euros in `amount`, as typed. The allocator
+     * never goes below its minimum, so a smaller `amount` was typed by hand as well.
+     */
+    private function amountToSend(Transaction $transaction): int
+    {
+        $isTyped = !$transaction->amountEur
+            || $transaction->amount < TransactionService::MIN_TRANSACTION_DONATION_AMOUNT;
+        if ($transaction->paymentType === PaymentMethod::TYPE_BANK_TRANSFER || $isTyped) {
+            return $transaction->amount;
+        }
+
+        return $transaction->amountEur;
+    }
+
     public function getInstructions(int $donorId, int $page = 1, int $perPage = 10): array
     {
         $donor = $this->repo->getById($donorId);
@@ -325,7 +343,7 @@ class Donor extends TableView
                 // Through the school: a beneficiary has no city of their own. School-less (MSPR)
                 // beneficiaries, and any school without one, fall back to Beograd.
                 'city' => $transaction->beneficiary?->school?->city?->name ?: 'Beograd',
-                'amount' => number_format($transaction->getDisplayAmount(), 0),
+                'amount' => number_format($this->amountToSend($transaction), 0),
                 'currency' => $transaction->getDisplayCurrency(),
                 'referenceCode' => $transaction->getReferenceCode(),
                 'createdAt' => $transaction->getCreatedAt()->format('d.m.Y'),
