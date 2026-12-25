@@ -176,9 +176,9 @@ final class CreateTransactionTest extends IntegrationTestCase
         self::assertSame(100, $transaction->amountEur);
     }
 
-    public function testAStaffMadeWireTransferStoresItsEurAmountToo(): void
+    public function testAStaffMadeWireTransferIsTypedInEurosAndStoredInBoth(): void
     {
-        // The admin form posts dinars and no payment type.
+        // The admin form posts one amount, in the currency the donor sends, and no payment type.
         $project = $this->createProject('MSPR');
         $period = $this->createPeriod($project);
         $donor = $this->createDonor();
@@ -189,7 +189,7 @@ final class CreateTransactionTest extends IntegrationTestCase
         );
 
         $id = \Solidarity\Transaction\Factory\TransactionFactory::compileEntityForCreate([
-            'amount' => 11750, 'amountEur' => 0, 'status' => Transaction::STATUS_NEW,
+            'amount' => 100, 'amountEur' => 0, 'status' => Transaction::STATUS_NEW,
             'donor' => $donor->getId(), 'project' => $project->getId(),
             'period' => $period->getId(), 'beneficiary' => $beneficiary->getId(),
         ], $this->em());

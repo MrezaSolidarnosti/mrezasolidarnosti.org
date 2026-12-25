@@ -132,7 +132,7 @@ final class GetInstructionsTest extends IntegrationTestCase
     {
         [$donor, $transaction] = $this->instruction(amount: 11750, paymentType: self::WIRE);
         $transaction->amountEur = 100;
-        // Made by staff before the euro amount was filled in.
+        // No euro amount stored: converted from the dinars.
         [$oldDonor] = $this->instruction(amount: 23500, paymentType: self::WIRE);
         [$bankDonor] = $this->instruction(amount: 11750);
         $this->em()->flush();

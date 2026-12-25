@@ -96,7 +96,7 @@ class Transaction
 
     /**
      * Returns amount in original currency for display (EUR for non-RSD payment types).
-     * `amount` is always RSD; rows staff made before amountEur was filled in have 0 there.
+     * `amount` is always RSD; amountEur is what the donor was asked to send.
      */
     public function getDisplayAmount(): float
     {
