@@ -112,7 +112,7 @@ When creating a transaction, the amount is `min()` of three constraints:
 - `Transaction::hasUnmetNeeds(?Donor, array $projects, array $paymentTypes)` — donor is optional; narrows by project + payment type. Drives the `NoNeedsException` ladder.
 - `TransactionFactory::matchPaymentType($donor, $beneficiary)` — finds matching payment type pair
 - `Donor::getDonorsByProject($project)` — active verified donors for a project
-- `Beneficiary::getByPeriod($periodId)` — beneficiaries registered for a period
+- `Beneficiary::getByPeriod($periodId)` — beneficiaries of a period who still need more than 500 RSD, lowest share of target first
 - `Beneficiary::fetchTableData()` — applies delegate-based filtering (delegates see only their created beneficiaries)
 
 ### Delegates, schools and who sees what

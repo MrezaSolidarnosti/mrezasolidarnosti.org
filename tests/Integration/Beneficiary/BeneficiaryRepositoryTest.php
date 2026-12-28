@@ -101,6 +101,26 @@ final class BeneficiaryRepositoryTest extends IntegrationTestCase
         self::assertSame([$ids['expired'], $ids['confirmed'], $ids['new'], $ids['waiting']], $order);
     }
 
+    public function testFetchByPeriodLeavesOutTheCovered(): void
+    {
+        $project = $this->createProject('MSPR');
+        $period = $this->createPeriod($project);
+        $donor = $this->createDonor();
+
+        // Target 10000. 500 left is the most that still counts as covered.
+        $ids = [];
+        foreach (['full' => 10000, 'over' => 12000, '500 left' => 9500, '501 left' => 9499] as $name => $amount) {
+            $beneficiary = $this->createBeneficiary((string) $name);
+            $this->createRegisteredPeriod($beneficiary, $project, $period, 10000);
+            $this->createTransaction($donor, $beneficiary, $project, $period, $amount);
+            $ids[$name] = $beneficiary->getId();
+        }
+
+        $found = array_map(static fn (Beneficiary $b) => $b->getId(), $this->repo()->fetchByPeriod($period->getId()));
+
+        self::assertSame([$ids['501 left']], $found);
+    }
+
     // ---- list filter: Barič ---------------------------------------------
 
     public function testTheBaricFilterMatchesBeneficiariesWithAFlaggedRegistration(): void

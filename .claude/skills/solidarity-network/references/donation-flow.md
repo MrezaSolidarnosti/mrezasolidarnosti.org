@@ -87,7 +87,8 @@ one-time button on the site saves no pledge, so it has nothing for the cron to p
 
 **Who is served first:** `BeneficiaryRepository::fetchByPeriod()` puts the smallest share of target
 first, and it is queried again for every donor. The share counts open instructions as well as
-confirmed money, so a round evens people out instead of filling them one after another. It evens out
+confirmed money, so a round evens people out instead of filling them one after another. People with
+500 RSD or less still to receive are not returned at all. It evens out
 within a period; a project's processing periods are still walked one after the other.
 
 Constraints: `MIN_TRANSACTION_DONATION_AMOUNT = 500`, `PER_PERSON_LIMIT = 30000`,
