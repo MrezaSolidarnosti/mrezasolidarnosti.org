@@ -8,6 +8,7 @@ use Solidarity\Beneficiary\Entity\Beneficiary;
 use Solidarity\Beneficiary\Factory\BeneficiaryFactory;
 use Solidarity\School\Entity\School;
 use Solidarity\Transaction\Entity\Transaction;
+use Solidarity\Transaction\Service\Transaction as TransactionService;
 use Skeletor\Core\TableView\Repository\TableViewRepository;
 
 class BeneficiaryRepository extends TableViewRepository
@@ -104,8 +105,12 @@ class BeneficiaryRepository extends TableViewRepository
     }
 
     /**
-     * Beneficiaries registered for the period, in the order they should be served: smallest
-     * share of their target first, so everyone moves towards the same percentage.
+     * Beneficiaries of the period who still need money, in the order they should be served:
+     * smallest share of their target first, so everyone moves towards the same percentage.
+     *
+     * Covered ones are left out here, by the same limit allocateToBeneficiary() applies. A round
+     * asks this for every donor, and once most people were covered it spent its time checking
+     * each of them again, donor after donor.
      *
      * Open instructions count towards the share, not just confirmed money. Nothing gets
      * confirmed while a round runs, so without them the order would never change and every
@@ -131,6 +136,8 @@ class BeneficiaryRepository extends TableViewRepository
             ->setParameter('transactionStatuses', Transaction::getAllocatedStatuses())
             ->groupBy('b.id')
             ->addGroupBy('rp.amount')
+            ->having('rp.amount - COALESCE(SUM(t.amount), 0) > :minimum')
+            ->setParameter('minimum', TransactionService::MIN_TRANSACTION_DONATION_AMOUNT)
             ->orderBy('allocatedRatio', 'ASC')
             ->addOrderBy('allocatedAmount', 'ASC')
             // Equal shares: earliest registered first, so the order is the same every time.

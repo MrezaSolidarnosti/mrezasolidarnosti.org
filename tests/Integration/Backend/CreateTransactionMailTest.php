@@ -192,6 +192,10 @@ final class CreateTransactionMailTest extends IntegrationTestCase
             {
                 return false;
             }
+
+            protected function pause(): void
+            {
+            }
         };
 
         $request = (new ServerRequest('GET', '/'))->withAttribute('params', $dry ? ['dry'] : ['run']);
