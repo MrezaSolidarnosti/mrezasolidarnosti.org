@@ -204,7 +204,7 @@ abstract class IntegrationTestCase extends TestCase
         $donor->lastName = 'Last';
         $donor->status = $status;
         $donor->wantsToDonateTo = $wantsToDonateTo;
-        $donor->isActive = '1';
+        $donor->isActive = 1;
         $donor->comment = null;
         $donor->ipv4 = null;
         $donor->lastLogin = null;

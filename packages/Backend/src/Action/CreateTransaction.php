@@ -112,6 +112,10 @@ class CreateTransaction extends Html
         if ($dry) {
             $conn->setNestTransactionsWithSavepoints(true);
             $conn->beginTransaction();
+            // Each inserted instruction locks its donor and beneficiary rows for the foreign
+            // key check, and a preview would hold those locks until its rollback: donors could
+            // not log in or confirm a payment meanwhile. Nothing here is kept, so skip the check.
+            $conn->executeStatement('SET SESSION foreign_key_checks = 0');
         }
 
         // Counted rather than thrown: a round that limps is still a round, but it must say so.
@@ -236,6 +240,10 @@ class CreateTransaction extends Html
             ));
 
             throw $e;
+        } finally {
+            if ($dry) {
+                $conn->executeStatement('SET SESSION foreign_key_checks = 1');
+            }
         }
 
         return $response;

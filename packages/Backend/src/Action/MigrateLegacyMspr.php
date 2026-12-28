@@ -579,7 +579,7 @@ class MigrateLegacyMspr extends Html
             // No MSPR equivalent of MSP's school-vs-university preference.
             $donor->wantsToDonateTo = Donor::DONATE_TO_ALL;
             $donor->comment = $row['donor_comment'] ?? null;
-            $donor->isActive = (string) (int) ((bool) $row['is_active']);
+            $donor->isActive = (int) ((bool) $row['is_active']);
             $donor->ipv4 = null;
             $donor->lastLogin = null;
             $donor->lastVisit = !empty($row['last_visit']) ? new \DateTime((string) $row['last_visit']) : null;

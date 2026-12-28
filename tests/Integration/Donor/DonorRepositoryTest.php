@@ -47,10 +47,24 @@ final class DonorRepositoryTest extends IntegrationTestCase
         $project = $this->createProject('MSPR');
 
         $donor = $this->donorForProject($project, Donor::STATUS_NEW);
-        $donor->isActive = '0';
+        $donor->isActive = 0;
         $this->em()->flush();
 
         self::assertSame([], $this->donorIds($this->repo()->getDonorsByProject($project)));
+    }
+
+    public function testLoadingADonorDoesNotMarkThemAsChanged(): void
+    {
+        // A property whose type differs from its column reads as a change on every flush. The
+        // login request then wrote the donor's row, and failed whenever that row was locked.
+        $id = $this->createDonor()->getId();
+        $this->em()->clear();
+
+        $donor = $this->em()->find(Donor::class, $id);
+        $unitOfWork = $this->em()->getUnitOfWork();
+        $unitOfWork->computeChangeSets();
+
+        self::assertSame([], $unitOfWork->getEntityChangeSet($donor));
     }
 
     public function testExcludesProblemAndDeletedDonors(): void
