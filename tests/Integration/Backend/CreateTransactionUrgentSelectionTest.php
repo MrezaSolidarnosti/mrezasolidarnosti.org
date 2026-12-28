@@ -145,7 +145,7 @@ final class CreateTransactionUrgentSelectionTest extends IntegrationTestCase
         $deleted = $this->pledgingDonor($project, 10000, Donor::STATUS_DELETED);
 
         $switchedOff = $this->pledgingDonor($project, 10000);
-        $switchedOff->isActive = '0';
+        $switchedOff->isActive = 0;
         $this->em()->flush();
 
         $selected = $this->select([$project], ['run']);

@@ -843,7 +843,7 @@ class MigrateLegacy extends Html
         // school_type values are aligned 1:1 (ALL=1, UNI=2, SCHOOL=3) — see Donor constants.
         $donor->wantsToDonateTo = (int) ($row['donor_school_type'] ?? Donor::DONATE_TO_ALL);
         $donor->comment = $row['donor_comment'] ?? null;
-        $donor->isActive = (string) (int) ((bool) $row['is_active']);
+        $donor->isActive = (int) ((bool) $row['is_active']);
         $donor->ipv4 = null;
         $donor->lastLogin = null;
         // Legacy user.last_visit was stamped on every authenticated request, which is exactly

@@ -55,8 +55,10 @@ class Donor implements AuthenticatableInterface
     public ?int $wantsToDonateTo;
     #[ORM\Column(type: Types::TEXT, nullable: true)]
     public ?string $comment;
+    // int like the column: as a string it never matched the value Doctrine loaded, so every
+    // flush rewrote the donor's row, and a login waited on whoever had that row locked.
     #[ORM\Column(type: Types::INTEGER)]
-    public string $isActive;
+    public int $isActive;
     #[ORM\Column(type: Types::STRING, length: 128, nullable: true)]
     public ?string $ipv4;
     #[ORM\Column(type: Types::DATETIME_MUTABLE, nullable: true)]

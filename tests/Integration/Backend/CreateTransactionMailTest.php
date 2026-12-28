@@ -97,6 +97,25 @@ final class CreateTransactionMailTest extends IntegrationTestCase
         $this->runRound(allocated: 5000, mailer: $mailer, loginLinks: $loginLinks);
     }
 
+    public function testOnlyADryRunSkipsForeignKeyChecksAndRestoresThem(): void
+    {
+        // Those checks lock donor rows until the preview is rolled back. A real round keeps them.
+        $setting = fn (): int => (int) $this->em()->getConnection()->fetchOne('SELECT @@SESSION.foreign_key_checks');
+
+        foreach ([[true, 0], [false, 1]] as [$dry, $expected]) {
+            $during = null;
+            $allocate = static function () use ($setting, &$during): int {
+                $during = $setting();
+
+                return 0;
+            };
+            $this->runRound(allocated: 0, mailer: $this->createStub(Mailer::class), dry: $dry, allocate: $allocate);
+
+            self::assertSame($expected, $during);
+            self::assertSame(1, $setting());
+        }
+    }
+
     public function testTheRoundKeepsOnlyAFewDonorsInMemory(): void
     {
         // Each flush checks every managed entity, so a round that kept all its donors managed
