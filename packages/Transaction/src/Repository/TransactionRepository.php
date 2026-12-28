@@ -40,7 +40,13 @@ class TransactionRepository extends TableViewRepository
         ];
     }
 
-    public function getPaidSumAmountForDonorPerProject(Donor $donor, Project $project, ?int $paymentType = null): int
+    /**
+     * @param bool $allTime count everything, even when a monthly pledge of this type would
+     *                      narrow it to the last 30 days; what a one-time pledge is measured by
+     */
+    public function getPaidSumAmountForDonorPerProject(
+        Donor $donor, Project $project, ?int $paymentType = null, bool $allTime = false
+    ): int
     {
         $qb = $this->entityManager->createQueryBuilder();
         $qb->select('SUM(t.amount)')
@@ -57,7 +63,7 @@ class TransactionRepository extends TableViewRepository
                 ->setParameter('paymentType', $paymentType);
 
             // If donor has monthly enabled for this payment method, only count last 30 days
-            foreach ($donor->getPaymentMethodsForProject($project) as $donorPM) {
+            foreach ($allTime ? [] : $donor->getPaymentMethodsForProject($project) as $donorPM) {
                 if ($donorPM->type === $paymentType && $donorPM->monthly) {
                     $qb->andWhere('t.createdAt >= :since')
                         ->setParameter('since', new \DateTimeImmutable('-30 days'));

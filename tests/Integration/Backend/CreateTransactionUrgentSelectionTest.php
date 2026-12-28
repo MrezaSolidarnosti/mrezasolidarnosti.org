@@ -154,27 +154,25 @@ final class CreateTransactionUrgentSelectionTest extends IntegrationTestCase
     }
 
     /**
-     * A pledge the allocator will not touch must not pull its donor into the round.
-     *
-     * createBalancedForDonor() skips anything that is neither monthly nor allocateUntilSpent,
-     * so selecting on it would count money toward the target that the round then cannot move
-     * — the run would report a full selection and allocate nothing.
+     * A one-time pledge counts until it is spent, over all time: unlike a monthly one, an
+     * allocation from 45 days ago does not come back.
      */
-    public function testAPledgeTheCronIgnoresDoesNotMakeADonorSelectable(): void
+    public function testAOneTimePledgeIsSelectableUntilItIsSpent(): void
     {
         $project = $this->createProject();
 
-        $selectable = $this->pledgingDonor($project, 10000);
+        $unspent = $this->createDonor();
+        $this->linkDonorToProject($unspent, $project);
+        $this->createDonorPaymentMethod($unspent, $project, type: 1, monthly: false, amount: 10000);
 
-        $inertPledge = $this->createDonor();
-        $this->linkDonorToProject($inertPledge, $project);
-        $this->createDonorPaymentMethod(
-            $inertPledge, $project, type: 1, monthly: false, amount: 10000, allocateUntilSpent: false
-        );
+        $spent = $this->createDonor();
+        $this->linkDonorToProject($spent, $project);
+        $this->createDonorPaymentMethod($spent, $project, type: 1, monthly: false, amount: 10000);
+        $this->allocation($spent, $project, 10000, $this->daysAgo(45));
 
         $selected = $this->select([$project], ['run']);
 
-        self::assertSame([$selectable->getId()], array_keys($selected));
+        self::assertSame([$unspent->getId()], array_keys($selected));
     }
 
     /**

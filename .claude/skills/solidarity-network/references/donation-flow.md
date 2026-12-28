@@ -81,6 +81,10 @@ Three entry points sharing `allocateToBeneficiary()`:
 | `createForDonor($donor, $projects, $budgets, $sharedTypes)` | the one-time frontend path |
 | `allocateAmount()` | tests only |
 
+The cron uses **both monthly and one-time pledges**. A one-time pledge (`monthly = 0`, entered by
+staff or imported) gets a budget of its own, measured over all time, and is used until spent. The
+one-time button on the site saves no pledge, so it has nothing for the cron to pick up.
+
 Constraints: `MIN_TRANSACTION_DONATION_AMOUNT = 500`, `PER_PERSON_LIMIT = 30000`,
 `EUR_TO_RSD_RATE = 117.5`. The **minimum slice escalates to 10,000** once the total budget is
 over 100,000, so a large donor doesn't get shredded into hundreds of tiny instructions.
