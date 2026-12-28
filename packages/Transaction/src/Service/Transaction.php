@@ -403,31 +403,20 @@ class Transaction extends TableView
             // Types whose pledges share one total: pledged and spent are pooled across them.
             $sharedTypes = $donor->getSharedPaymentTypes($project);
             $sharedRemaining = 0;
+            $oneTimePledges = [];
             foreach ($sharedTypes as $type) {
                 $sharedRemaining -= $this->repo->getPaidSumAmountForDonorPerProject($donor, $project, $type);
             }
             foreach ($donor->getPaymentMethodsForProject($project) as $pm) {
-                // Two kinds of pledge reach the cron, and nothing else does.
-                //
-                //   monthly            — a standing instruction. Spend is counted over the last
-                //                        30 days, so it replenishes and never runs out.
-                //   allocateUntilSpent — a lump sum still owed from the legacy app, where a
-                //                        one-time pledge was spread across instructions
-                //                        automatically. Spend is counted over all time, so it
-                //                        drains once and then stops on its own.
-                //
-                // Anything else is not the cron's business: one-time giving is initiated by the
-                // donor from their profile and goes through createForDonor() with the amounts
-                // they chose at that moment. This gate was missing entirely, so the cron read
-                // every payment method a donor had — including rows the admin donor form
-                // creates with `(int) ($row['monthly'] ?? 0)` when the box is left unchecked.
-                if (!$pm->monthly && !$pm->allocateUntilSpent) {
-                    continue;
-                }
-
                 $pledgedRsd = $pm->type === PaymentMethod::TYPE_BANK_TRANSFER
                     ? $pm->amount
                     : TransactionEntity::eurToRsd($pm->amount);
+                // A one-time pledge is used until it is spent, however many rounds that takes.
+                // Kept apart from the monthly money, which comes back every 30 days.
+                if (!$pm->monthly && !$pm->sharedAmount) {
+                    $oneTimePledges[$pm->type] = ($oneTimePledges[$pm->type] ?? 0) + $pledgedRsd;
+                    continue;
+                }
                 if (in_array($pm->type, $sharedTypes, true)) {
                     $sharedRemaining += $pledgedRsd;
                     continue;
@@ -440,7 +429,14 @@ class Transaction extends TableView
             if ($sharedRemaining >= self::MIN_TRANSACTION_DONATION_AMOUNT) {
                 $budgets += array_fill_keys($sharedTypes, $sharedRemaining);
             }
-            if (!$budgets) {
+            $oneTimeBudgets = [];
+            foreach ($oneTimePledges as $type => $pledgedRsd) {
+                $remaining = $pledgedRsd - $this->repo->getPaidSumAmountForDonorPerProject($donor, $project, $type, true);
+                if ($remaining >= self::MIN_TRANSACTION_DONATION_AMOUNT) {
+                    $oneTimeBudgets[$type] = $remaining;
+                }
+            }
+            if (!$budgets && !$oneTimeBudgets) {
                 continue;
             }
 
@@ -457,11 +453,17 @@ class Transaction extends TableView
                 continue;
             }
 
-            $minSlice = self::availableBudget($budgets, $sharedTypes) > 100000 ? 10000 : self::MIN_TRANSACTION_DONATION_AMOUNT;
-            $tracks[] = [
-                'project' => $project, 'budgets' => $budgets, 'candidates' => $candidates, 'cursor' => 0, 'minSlice' => $minSlice,
-                'sharedTypes' => $sharedTypes,
-            ];
+            foreach ([[$budgets, $sharedTypes], [$oneTimeBudgets, []]] as [$trackBudgets, $trackSharedTypes]) {
+                if (!$trackBudgets) {
+                    continue;
+                }
+                $minSlice = self::availableBudget($trackBudgets, $trackSharedTypes) > 100000
+                    ? 10000 : self::MIN_TRANSACTION_DONATION_AMOUNT;
+                $tracks[] = [
+                    'project' => $project, 'budgets' => $trackBudgets, 'candidates' => $candidates, 'cursor' => 0,
+                    'minSlice' => $minSlice, 'sharedTypes' => $trackSharedTypes,
+                ];
+            }
         }
 
         $totalAllocated = 0;

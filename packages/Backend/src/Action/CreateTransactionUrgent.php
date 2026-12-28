@@ -149,7 +149,7 @@ class CreateTransactionUrgent extends CreateTransaction
      *
      * spendableRsd reproduces createBalancedForDonor()'s own budget arithmetic, because a
      * target computed from anything looser would select too few donors and quietly miss:
-     *   - only pledges the cron will touch at all (monthly = 1 OR allocateUntilSpent = 1)
+     *   - monthly and one-time pledges alike, each measured on its own
      *   - pledge converted to RSD by payment type (bank transfer is RSD, the rest EUR)
      *   - minus what is already allocated for that donor + project + payment type, over the
      *     window the pledge is counted in — last 30 days for monthly, all time otherwise
@@ -175,15 +175,14 @@ class CreateTransactionUrgent extends CreateTransaction
                                                 - SUM(COALESCE(IF(p.monthly = 1, s.spent30, s.spentAll), 0)), 0) AS remainingRsd
                                   FROM (
                                         SELECT pm.donor_id, pm.project_id, pm.type,
-                                               MAX(pm.monthly) AS monthly,
+                                               pm.monthly,
                                                MAX(pm.sharedAmount) AS sharedAmount,
                                                SUM(CASE WHEN pm.type = :bankType
                                                         THEN pm.amount
                                                         ELSE ROUND(pm.amount * :rate) END) AS pledgedRsd
                                           FROM `donorPaymentMethod` pm
-                                         WHERE (pm.monthly = 1 OR pm.allocateUntilSpent = 1)
-                                           AND pm.project_id IN (:pledgeProjectIds)
-                                         GROUP BY pm.donor_id, pm.project_id, pm.type
+                                         WHERE pm.project_id IN (:pledgeProjectIds)
+                                         GROUP BY pm.donor_id, pm.project_id, pm.type, pm.monthly
                                        ) p
                                   LEFT JOIN (
                                         SELECT t.donorId, t.projectId, t.paymentType,
@@ -197,7 +196,7 @@ class CreateTransactionUrgent extends CreateTransaction
                                    AND s.projectId = p.project_id
                                    AND s.paymentType = p.type
                                  -- Types sharing one total are one pledge.
-                                 GROUP BY p.donor_id, p.project_id, IF(p.sharedAmount = 1, 0, p.type)
+                                 GROUP BY p.donor_id, p.project_id, p.monthly, IF(p.sharedAmount = 1, 0, p.type)
                                ) r
                          WHERE r.remainingRsd >= :minUsable
                          GROUP BY r.donor_id

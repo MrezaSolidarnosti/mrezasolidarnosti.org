@@ -113,7 +113,8 @@
 | id | int | |
 | type | smallint | 1=bank, 2=wire, 3=WU, 4=MG |
 | amount | int | Pledged amount (in currency field's denomination) |
-| monthly | smallint | 1=monthly recurring, 0=one-time |
+| monthly | smallint | 1=monthly recurring (spend counted over 30 days), 0=one-time (the cron uses it until spent, over all time) |
+| allocateUntilSpent | smallint | No longer read; used to mark which one-time pledges the cron could use |
 | currency | smallint | 1=RSD, 2=EUR |
 
 ### Relationships

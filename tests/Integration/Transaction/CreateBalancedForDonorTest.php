@@ -195,59 +195,37 @@ final class CreateBalancedForDonorTest extends IntegrationTestCase
         self::assertSame(10000, $this->service()->createBalancedForDonor($donor, [$project]));
     }
 
-    public function testAPlainNonMonthlyPledgeIsNeverAllocatedByTheCron(): void
+    public function testAOneTimePledgeIsUsedAcrossRoundsUntilItIsSpent(): void
     {
-        // Neither flag set, so it is not the cron's business: one-time giving is initiated by
-        // the donor from their profile and goes through createForDonor() with the amounts they
-        // chose at that moment. The cron used to read every payment method a donor had, so an
-        // admin who left the "monthly" box unchecked on the donor form created a row it then
-        // treated as a standing pledge and generated instructions from.
-        //
-        // Note there is no prior spend at all — the pledge is untouched and would be fully
-        // allocatable if the gate were missing.
         $project = $this->createProject('MSPR');
         $period = $this->processingPeriod($project);
         $donor = $this->createDonor();
         $this->createDonorPaymentMethod($donor, $project, type: self::BANK, monthly: false, amount: 10000);
 
-        $beneficiary = $this->createBeneficiary();
-        $this->createBeneficiaryPaymentMethod($beneficiary, type: self::BANK);
-        $this->createRegisteredPeriod($beneficiary, $project, $period, 240000);
+        $first = $this->createBeneficiary('First');
+        $this->createBeneficiaryPaymentMethod($first, type: self::BANK);
+        $this->createRegisteredPeriod($first, $project, $period, 6000);
 
+        // Only 6000 is needed in the first round; the rest waits for somebody who needs it.
+        self::assertSame(6000, $this->service()->createBalancedForDonor($donor, [$project]));
+
+        $second = $this->createBeneficiary('Second');
+        $this->createBeneficiaryPaymentMethod($second, type: self::BANK);
+        $this->createRegisteredPeriod($second, $project, $period, 240000);
+
+        self::assertSame(4000, $this->service()->createBalancedForDonor($donor, [$project]));
         self::assertSame(0, $this->service()->createBalancedForDonor($donor, [$project]));
-        self::assertCount(0, $this->newTransactions($donor));
     }
 
-    public function testALegacyLumpSumIsAllocatedWhileItStillHasMoneyLeft(): void
-    {
-        // Migrated from the old app, where a one-time pledge was spread across instructions
-        // automatically. Still owed, so it is flagged to drain even though it is not monthly.
-        $project = $this->createProject('MSPR');
-        $period = $this->processingPeriod($project);
-        $donor = $this->createDonor();
-        $this->createDonorPaymentMethod(
-            $donor, $project, type: self::BANK, monthly: false, amount: 10000, allocateUntilSpent: true
-        );
-
-        $beneficiary = $this->createBeneficiary();
-        $this->createBeneficiaryPaymentMethod($beneficiary, type: self::BANK);
-        $this->createRegisteredPeriod($beneficiary, $project, $period, 240000);
-
-        self::assertSame(10000, $this->service()->createBalancedForDonor($donor, [$project]));
-    }
-
-    public function testALegacyLumpSumStopsOnceItIsSpent(): void
+    public function testAOneTimePledgeDoesNotComeBackAfterThirtyDays(): void
     {
         // The reason this needs no expiry date and no cleanup: spend is counted over all time
         // for a non-monthly pledge, so once it is used up the remainder never reaches the
-        // floor again and the row is inert forever. A monthly pledge would have replenished
-        // here — which is exactly why `monthly` could not be reused as the flag.
+        // floor again and the row is inert forever. A monthly pledge would have replenished.
         $project = $this->createProject('MSPR');
         $period = $this->processingPeriod($project);
         $donor = $this->createDonor();
-        $this->createDonorPaymentMethod(
-            $donor, $project, type: self::BANK, monthly: false, amount: 10000, allocateUntilSpent: true
-        );
+        $this->createDonorPaymentMethod($donor, $project, type: self::BANK, monthly: false, amount: 10000);
 
         $beneficiary = $this->createBeneficiary();
         $this->createBeneficiaryPaymentMethod($beneficiary, type: self::BANK);
@@ -261,23 +239,40 @@ final class CreateBalancedForDonorTest extends IntegrationTestCase
         self::assertCount(0, $this->newTransactions($donor));
     }
 
-    public function testOnlyTheMonthlyHalfOfAMixedPledgeIsAllocated(): void
+    public function testAOneTimePledgeBesideAMonthlyOneIsNotRefilledWithIt(): void
     {
-        // A donor can hold both: a standing monthly pledge and a leftover one-time method.
-        // Only the monthly one is the cron's business, so the budget is 5000, not 55000.
+        // Same payment type for both, so only the counting window tells them apart: the monthly
+        // 5000 is available again, the one-time 8000 was spent long ago and stays spent.
         $project = $this->createProject('MSPR');
         $period = $this->processingPeriod($project);
         $donor = $this->createDonor();
         $this->createDonorPaymentMethod($donor, $project, type: self::BANK, monthly: true, amount: 5000);
-        $this->createDonorPaymentMethod($donor, $project, type: self::WIRE, monthly: false, amount: 50000);
-        // ...and the one-time one is not flagged to drain, so it stays out.
+        $this->createDonorPaymentMethod($donor, $project, type: self::BANK, monthly: false, amount: 8000);
 
         $beneficiary = $this->createBeneficiary();
         $this->createBeneficiaryPaymentMethod($beneficiary, type: self::BANK);
-        $this->createBeneficiaryPaymentMethod($beneficiary, type: self::WIRE);
         $this->createRegisteredPeriod($beneficiary, $project, $period, 240000);
 
+        $old = $this->createTransaction($donor, $beneficiary, $project, $period, 13000, Transaction::STATUS_CONFIRMED);
+        $this->backdateTransaction($old, '2020-01-01 00:00:00');
+
         self::assertSame(5000, $this->service()->createBalancedForDonor($donor, [$project]));
+    }
+
+    public function testBothHalvesOfAMixedPledgeAreAllocated(): void
+    {
+        $project = $this->createProject('MSPR');
+        $period = $this->processingPeriod($project);
+        $donor = $this->createDonor();
+        $this->createDonorPaymentMethod($donor, $project, type: self::BANK, monthly: true, amount: 5000);
+        $this->createDonorPaymentMethod($donor, $project, type: self::BANK, monthly: false, amount: 8000);
+
+        $beneficiary = $this->createBeneficiary();
+        $this->createBeneficiaryPaymentMethod($beneficiary, type: self::BANK);
+        $this->createRegisteredPeriod($beneficiary, $project, $period, 240000);
+
+        self::assertSame(13000, $this->service()->createBalancedForDonor($donor, [$project]));
+        self::assertSame(0, $this->service()->createBalancedForDonor($donor, [$project]));
     }
 
     public function testAllocatesNothingWhenTheDonorHasNoPledgeForTheProject(): void
