@@ -134,6 +134,9 @@ class CreateTransaction extends Html
         try {
             foreach ($donorIds as $processed => $donorId) {
                 if ($processed % self::CLEAR_EVERY === 0) {
+                    if ($processed > 0) {
+                        $this->pause();
+                    }
                     $this->em->clear();
                     // Detached by the clear along with everything else.
                     $projects = $this->projects();
@@ -247,6 +250,15 @@ class CreateTransaction extends Html
         }
 
         return $response;
+    }
+
+    /**
+     * Between two batches of donors, so the database has time for the site as well. It eases
+     * load only: a dry run stays one open transaction, and any lock it takes lasts longer.
+     */
+    protected function pause(): void
+    {
+        sleep(1);
     }
 
     /** @return \Solidarity\Transaction\Entity\Project[] */
