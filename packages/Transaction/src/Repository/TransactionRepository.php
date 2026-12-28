@@ -32,12 +32,7 @@ class TransactionRepository extends TableViewRepository
      */
     private function getAllocatedStatuses(): array
     {
-        return [
-            Transaction::STATUS_NEW,
-            Transaction::STATUS_WAITING_CONFIRMATION,
-            Transaction::STATUS_CONFIRMED,
-            Transaction::STATUS_PAID,
-        ];
+        return Transaction::getAllocatedStatuses();
     }
 
     /**

@@ -36,7 +36,7 @@ The app sends via **MailerSend (HTTP API)**. The app `Mailer` (`packages/Mailer/
 ## Cron (CLI actions)
 
 `CliSkeletor` invokes any cliMap class whose name contains `Action` via `__invoke($request,$response)`; mapped in `config.php` `cliMap`. Committed crontab: **`deploy/crontab`**.
-- Donation allocation: `php public/cli.php createTransactions run` → `Solidarity\Backend\Action\CreateTransaction`.
+- Donation allocation: `php public/cli.php createTransactions run` → `Solidarity\Backend\Action\CreateTransaction`. It clears the EntityManager every 25 donors (each flush checks every managed entity, so keeping all donors managed took a large dry run past an hour) and prints progress every 100. `public/cli.php` caps any command at 90 minutes of PHP time.
 - The crontab sets `APPLICATION_ENV=production` (cron doesn't inherit nginx fastcgi params) so cron mail goes through MailerSend.
 
 ## Legacy data migration

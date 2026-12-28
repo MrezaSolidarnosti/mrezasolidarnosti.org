@@ -8,6 +8,7 @@ use Skeletor\Core\Config\Config;
 use \League\Plates\Engine;
 use Skeletor\Core\Action\Web\Html;
 use Solidarity\Beneficiary\Entity\PaymentMethod;
+use Solidarity\Donor\Entity\Donor as DonorEntity;
 use Solidarity\Donor\Service\Donor;
 use Solidarity\Donor\Service\InstructionsLoginLink;
 use Solidarity\Mailer\Service\Mailer;
@@ -27,6 +28,19 @@ use Solidarity\Transaction\Service\Project;
  */
 class CreateTransaction extends Html
 {
+    /**
+     * Donors processed between two clears of the EntityManager.
+     *
+     * Every flush compares every managed entity with its original, and each instruction takes
+     * two flushes (the row and its activity record). With the whole donor base managed, a
+     * large dry run went past an hour. Not cleared after every donor, because the beneficiaries and
+     * their payment methods are shared by all of them and would be loaded again each time.
+     */
+    private const CLEAR_EVERY = 25;
+
+    /** Donors between two progress lines; the report itself only comes at the end. */
+    private const PROGRESS_EVERY = 100;
+
     public function __construct(
         Logger $logger, Config $config, Engine $template,
         public readonly TransactionService $transaction,
@@ -70,14 +84,13 @@ class CreateTransaction extends Html
             return $response;
         }
 
-        $projects = [];
-        foreach ($this->project->getEntities([], 2) as $project) {
-            $projects[] = $project;
-        }
+        $projects = $this->projects();
 
         // Unique active donors across all projects. Each donor is then balanced across the
         // projects they pledged to (round-robin), with every project keeping its own pledge.
-        $donors = $this->selectDonors($projects, $params);
+        // Only the order is kept; the donors are loaded one by one below.
+        $donorIds = array_keys($this->selectDonors($projects, $params));
+        $donorCount = count($donorIds);
 
         // A dry run does the real work and then throws it away, rather than skipping the
         // writes. That is not belt-and-braces: allocateToBeneficiary() re-reads
@@ -111,8 +124,29 @@ class CreateTransaction extends Html
             ->getQuery()
             ->getSingleScalarResult();
 
+        $startedAt = time();
+        $allocatedTotal = 0;
+
         try {
-            foreach ($donors as $donor) {
+            foreach ($donorIds as $processed => $donorId) {
+                if ($processed % self::CLEAR_EVERY === 0) {
+                    $this->em->clear();
+                    // Detached by the clear along with everything else.
+                    $projects = $this->projects();
+                }
+                if ($processed > 0 && $processed % self::PROGRESS_EVERY === 0) {
+                    echo sprintf(
+                        '%s  %d/%d donors, %s RSD so far, %d min',
+                        date('H:i:s'), $processed, $donorCount, number_format($allocatedTotal, 0),
+                        intdiv(time() - $startedAt, 60)
+                    ) . PHP_EOL;
+                }
+
+                $donor = $this->em->find(DonorEntity::class, $donorId);
+                if ($donor === null) {
+                    continue;
+                }
+
                 $this->getLogger()->log(\Monolog\Level::Info, sprintf('Processing donor %s at %s', $donor->email, date('Y-m-d H:i:s')));
 
                 // One donor's failure must not end the round. Everything here used to run bare
@@ -123,6 +157,7 @@ class CreateTransaction extends Html
                 // transaction: the dry run sends no mail, so it never hit the thing that threw.
                 try {
                     $allocated = $this->transaction->createBalancedForDonor($donor, $projects);
+                    $allocatedTotal += $allocated;
                 } catch (\Throwable $e) {
                     $donorFailures++;
                     $this->getLogger()->error(sprintf(
@@ -170,7 +205,7 @@ class CreateTransaction extends Html
             }
 
             // Built before the rollback, while the rows and their relations are still readable.
-            $this->report($this->allocationsSince($lastId), $dry, count($donors));
+            $this->report($this->allocationsSince($lastId), $dry, $donorCount);
 
             // Never silent. A skipped donor is money that did not move, and an unsent mail is
             // a donor holding instructions they were never told about — both need chasing.
@@ -206,6 +241,12 @@ class CreateTransaction extends Html
         return $response;
     }
 
+    /** @return \Solidarity\Transaction\Entity\Project[] */
+    private function projects(): array
+    {
+        return array_values($this->project->getEntities([], 2));
+    }
+
     /**
      * The donors this round processes, and the order it processes them in.
      *
@@ -217,7 +258,8 @@ class CreateTransaction extends Html
      *
      * Keyed by donor id so a donor pledged to several projects is processed once;
      * createBalancedForDonor() already balances them across every project they pledged to.
-     * Insertion order IS the processing order — do not sort the result downstream.
+     * Insertion order IS the processing order — do not sort the result downstream. The round
+     * takes only the ids from it and loads each donor again when their turn comes.
      *
      * @param \Solidarity\Transaction\Entity\Project[] $projects
      * @param array<int|string, mixed> $params the argv tail, for variants that take arguments

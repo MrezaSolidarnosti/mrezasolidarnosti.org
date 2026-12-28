@@ -149,6 +149,37 @@ final class CreateBalancedForDonorTest extends IntegrationTestCase
         self::assertNotSame($created[0]->beneficiary->getId(), $created[1]->beneficiary->getId());
     }
 
+    public function testDonorsInOneRoundEvenOutTheShareOfTargetReceived(): void
+    {
+        $project = $this->createProject('MSPR');
+        $period = $this->processingPeriod($project);
+
+        // Same share means different sums: C needs half as much as the others.
+        $beneficiaries = [];
+        foreach (['A' => 200000, 'B' => 200000, 'C' => 100000] as $name => $target) {
+            $beneficiary = $this->createBeneficiary($name);
+            $this->createBeneficiaryPaymentMethod($beneficiary, type: self::BANK);
+            $this->createRegisteredPeriod($beneficiary, $project, $period, $target);
+            $beneficiaries[$name] = $beneficiary;
+        }
+
+        // Five donors of 20,000 and nothing confirmed in between, as in a real round.
+        for ($i = 1; $i <= 5; $i++) {
+            $donor = $this->createDonor("even$i@example.com");
+            $this->createDonorPaymentMethod($donor, $project, type: self::BANK, monthly: true, amount: 20000);
+            self::assertSame(20000, $this->service()->createBalancedForDonor($donor, [$project]));
+        }
+
+        $repo = new TransactionRepository($this->em());
+        $allocated = array_map(
+            static fn ($beneficiary) => $repo->getSumAmountForBeneficiary($beneficiary, $project, $period),
+            $beneficiaries
+        );
+
+        // 20% each.
+        self::assertSame(['A' => 40000, 'B' => 40000, 'C' => 20000], $allocated);
+    }
+
     public function testGivesEachProjectItsOwnPledge(): void
     {
         $donor = $this->createDonor();

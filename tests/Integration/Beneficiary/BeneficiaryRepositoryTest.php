@@ -76,6 +76,31 @@ final class BeneficiaryRepositoryTest extends IntegrationTestCase
         self::assertSame($funded->getId(), $result[1]->getId());
     }
 
+    public function testFetchByPeriodCountsOpenInstructionsButNotReleasedOnes(): void
+    {
+        $project = $this->createProject('MSPR');
+        $period = $this->createPeriod($project);
+        $donor = $this->createDonor();
+
+        // Created in the reverse of the expected order, so the id tiebreak cannot pass this.
+        $ids = [];
+        foreach ([
+            'waiting' => [4000, Transaction::STATUS_WAITING_CONFIRMATION],
+            'new' => [3000, Transaction::STATUS_NEW],
+            'confirmed' => [2000, Transaction::STATUS_CONFIRMED],
+            'expired' => [9000, Transaction::STATUS_EXPIRED],
+        ] as $name => [$amount, $status]) {
+            $beneficiary = $this->createBeneficiary($name);
+            $this->createRegisteredPeriod($beneficiary, $project, $period, 10000);
+            $this->createTransaction($donor, $beneficiary, $project, $period, $amount, $status);
+            $ids[$name] = $beneficiary->getId();
+        }
+
+        $order = array_map(static fn (Beneficiary $b) => $b->getId(), $this->repo()->fetchByPeriod($period->getId()));
+
+        self::assertSame([$ids['expired'], $ids['confirmed'], $ids['new'], $ids['waiting']], $order);
+    }
+
     // ---- list filter: Barič ---------------------------------------------
 
     public function testTheBaricFilterMatchesBeneficiariesWithAFlaggedRegistration(): void

@@ -11,6 +11,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use Psr\Log\NullLogger;
 use Skeletor\Core\Config\Config;
 use Solidarity\Backend\Action\CreateTransaction;
+use Solidarity\Donor\Entity\Donor;
 use Solidarity\Donor\Service\Donor as DonorService;
 use Solidarity\Donor\Service\InstructionsLoginLink;
 use Solidarity\Mailer\Service\Mailer;
@@ -96,19 +97,47 @@ final class CreateTransactionMailTest extends IntegrationTestCase
         $this->runRound(allocated: 5000, mailer: $mailer, loginLinks: $loginLinks);
     }
 
+    public function testTheRoundKeepsOnlyAFewDonorsInMemory(): void
+    {
+        // Each flush checks every managed entity, so a round that kept all its donors managed
+        // got slower with every donor added. Clearing must not lose or repeat anybody either.
+        $seen = [];
+        $mostManaged = 0;
+        $allocate = function (Donor $donor, array $projects) use (&$seen, &$mostManaged): int {
+            // The allocator links new rows to these, so they must survive the clears.
+            self::assertTrue($this->em()->contains($donor));
+            self::assertTrue($this->em()->contains($projects[0]));
+            $seen[] = $donor->getId();
+            $managed = $this->em()->getUnitOfWork()->getIdentityMap()[Donor::class] ?? [];
+            $mostManaged = max($mostManaged, count($managed));
+
+            return 1000;
+        };
+
+        $output = $this->runRound(
+            allocated: 0, mailer: $this->createStub(Mailer::class), dry: true, donorCount: 101, allocate: $allocate
+        );
+
+        self::assertCount(101, $seen);
+        self::assertCount(101, array_unique($seen));
+        self::assertLessThanOrEqual(25, $mostManaged);
+        self::assertStringContainsString('100/101 donors, 100,000 RSD so far', $output);
+    }
+
     /**
      * Runs the action against $donorCount donors and one project, with the allocator stubbed
-     * to report $allocated. What the allocator does is covered by CreateBalancedForDonorTest;
-     * the only thing under test here is what the action does around it.
+     * to report $allocated, or to call $allocate when given. What the allocator
+     * does is covered by CreateBalancedForDonorTest; the only thing under test here is what the action does around it.
      */
     private function runRound(
         int $allocated,
         Mailer $mailer,
         bool $dry = false,
         int $donorCount = 1,
-        ?InstructionsLoginLink $loginLinks = null
+        ?InstructionsLoginLink $loginLinks = null,
+        ?\Closure $allocate = null
     ): string {
-        $project = $this->createProject('MSPR');
+        $projectId = $this->createProject('MSPR')->getId();
         $donorList = [];
         for ($i = 0; $i < $donorCount; $i++) {
             $donorList[] = $this->createDonor();
@@ -117,10 +146,13 @@ final class CreateTransactionMailTest extends IntegrationTestCase
         // createStub, not createMock: nothing here asserts on the allocator, it only needs to
         // report a number. A mock with no expectations is what PHPUnit warns about.
         $transactions = $this->createStub(TransactionService::class);
-        $transactions->method('createBalancedForDonor')->willReturn($allocated);
+        $transactions->method('createBalancedForDonor')
+            ->willReturnCallback($allocate ?? static fn (): int => $allocated);
 
         $projects = $this->createStub(ProjectService::class);
-        $projects->method('getEntities')->willReturn([$project]);
+        $projects->method('getEntities')->willReturnCallback(
+            fn (): array => [$this->em()->find(ProjectEntity::class, $projectId)]
+        );
 
         $donors = $this->createStub(DonorService::class);
         $donors->method('getDonorsByProject')->willReturn($donorList);

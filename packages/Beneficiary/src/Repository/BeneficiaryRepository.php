@@ -103,15 +103,24 @@ class BeneficiaryRepository extends TableViewRepository
         return (int) $qb->getQuery()->getSingleScalarResult();
     }
 
+    /**
+     * Beneficiaries registered for the period, in the order they should be served: smallest
+     * share of their target first, so everyone moves towards the same percentage.
+     *
+     * Open instructions count towards the share, not just confirmed money. Nothing gets
+     * confirmed while a round runs, so without them the order would never change and every
+     * donor would fill the same few people first. An expired or cancelled instruction stops
+     * counting, which moves its beneficiary back up.
+     *
+     * @return Beneficiary[]
+     */
     public function fetchByPeriod(int $periodId): array
     {
         $qb = $this->entityManager->createQueryBuilder();
         $qb->select('b')
-            ->addSelect('COALESCE(SUM(t.amount), 0) AS HIDDEN receivedAmount')
-            // Share of this period's target already received. Beneficiaries who have
-            // received the smallest fraction of what they need are served first; the
-            // absolute amount breaks ties. NULLIF guards a zero/absent target.
-            ->addSelect('(COALESCE(SUM(t.amount), 0) / NULLIF(rp.amount, 0)) AS HIDDEN receivedRatio')
+            ->addSelect('COALESCE(SUM(t.amount), 0) AS HIDDEN allocatedAmount')
+            // NULLIF guards a zero/absent target.
+            ->addSelect('(COALESCE(SUM(t.amount), 0) / NULLIF(rp.amount, 0)) AS HIDDEN allocatedRatio')
             ->from(static::ENTITY, 'b')
             ->join('b.registeredPeriods', 'rp')
             ->leftJoin('b.transactions', 't', 'WITH', 't.status IN (:transactionStatuses) AND t.period = :periodId')
@@ -119,14 +128,13 @@ class BeneficiaryRepository extends TableViewRepository
             ->andWhere('b.status = :status')
             ->setParameter('periodId', $periodId)
             ->setParameter('status', Beneficiary::STATUS_NEW)
-            ->setParameter('transactionStatuses', [
-                Transaction::STATUS_CONFIRMED,
-                Transaction::STATUS_PAID,
-            ])
+            ->setParameter('transactionStatuses', Transaction::getAllocatedStatuses())
             ->groupBy('b.id')
             ->addGroupBy('rp.amount')
-            ->orderBy('receivedRatio', 'ASC')
-            ->addOrderBy('receivedAmount', 'ASC');
+            ->orderBy('allocatedRatio', 'ASC')
+            ->addOrderBy('allocatedAmount', 'ASC')
+            // Equal shares: earliest registered first, so the order is the same every time.
+            ->addOrderBy('b.id', 'ASC');
 
         return $qb->getQuery()->getResult();
     }
