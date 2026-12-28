@@ -130,7 +130,7 @@ class Transaction
     /**
      * Money that actually reached the beneficiary.
      *
-     * Distinct from TransactionRepository::getAllocatedStatuses(), which also counts NEW and
+     * Distinct from getAllocatedStatuses(), which also counts NEW and
      * WAITING_CONFIRMATION because those still reserve budget — right for the allocator,
      * wrong for anything reporting what someone has received.
      *
@@ -145,6 +145,17 @@ class Transaction
     public static function getRealisedStatuses(): array
     {
         return [self::STATUS_CONFIRMED, self::STATUS_PAID];
+    }
+
+    /**
+     * Statuses that count as "allocated" money: delivered, or still reserved by an open
+     * instruction. Cancelled, unpaid and expired ones have released it.
+     *
+     * @return int[]
+     */
+    public static function getAllocatedStatuses(): array
+    {
+        return [self::STATUS_NEW, self::STATUS_WAITING_CONFIRMATION, self::STATUS_CONFIRMED, self::STATUS_PAID];
     }
 
     public static function getHrStatus($status): string
