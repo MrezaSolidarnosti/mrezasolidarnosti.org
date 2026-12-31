@@ -4,6 +4,7 @@ namespace Solidarity\Donor\Validator;
 
 use Skeletor\Core\Validator\ValidatorInterface;
 use Skeletor\Core\Security\Csrf;
+use Solidarity\Donor\Entity\PaymentMethod;
 
 /**
  * Class Client.
@@ -63,6 +64,22 @@ class Donor implements ValidatorInterface
 
         if (strlen($lastName) < 2) {
             $this->messages['lastName'][] = 'Last name must be at least 2 characters long';
+        }
+
+        // The allocator adds such rows up, so the donor would be asked for both amounts. A monthly
+        // and a one-time pledge through the same method are two different things and may coexist.
+        $seen = [];
+        foreach ($data['paymentMethods'] ?? [] as $row) {
+            $key = $row['project'] . '-' . $row['type'] . '-' . $row['monthly'];
+            if (isset($seen[$key])) {
+                $this->messages['paymentMethods'][] = sprintf(
+                    'Način plaćanja "%s" je unet više puta za isti projekat. Ostavite samo jedan.',
+                    PaymentMethod::getHrTypes()[$row['type']] ?? $row['type']
+                );
+                $valid = false;
+                break;
+            }
+            $seen[$key] = true;
         }
 
         if (!$this->csrf->validate($data)) {

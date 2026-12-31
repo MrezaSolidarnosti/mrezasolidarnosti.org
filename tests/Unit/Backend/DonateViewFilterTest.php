@@ -18,6 +18,7 @@ final class DonateViewFilterTest extends TestCase
 {
     private const BANK = 1;
     private const WIRE = 2;
+    private const WESTERN_UNION = 3;
 
     // ---- guests and donors with nothing saved ------------------------------
 
@@ -33,7 +34,7 @@ final class DonateViewFilterTest extends TestCase
         $data = (new DonateViewFilter($session, $transaction))->filter([]);
 
         self::assertNull($data['existingProjectId']);
-        self::assertSame([], $data['existingPaymentMethods']);
+        self::assertSame([], $data['existingPledges']);
         self::assertFalse($data['hasUnmetNeeds']);
     }
 
@@ -47,7 +48,7 @@ final class DonateViewFilterTest extends TestCase
         $data = (new DonateViewFilter($session, $this->createStub(TransactionService::class)))->filter([]);
 
         self::assertArrayHasKey('existingProjectId', $data);
-        self::assertArrayHasKey('existingPaymentMethods', $data);
+        self::assertArrayHasKey('existingPledges', $data);
         self::assertArrayHasKey('hasUnmetNeeds', $data);
     }
 
@@ -70,7 +71,7 @@ final class DonateViewFilterTest extends TestCase
 
         self::assertTrue($data['hasUnmetNeeds']);
         self::assertNull($data['existingProjectId']);
-        self::assertSame([], $data['existingPaymentMethods']);
+        self::assertSame([], $data['existingPledges']);
         self::assertArrayNotHasKey('existingProjectName', $data);
     }
 
@@ -88,8 +89,8 @@ final class DonateViewFilterTest extends TestCase
         self::assertSame(1, $data['existingProjectId']);
         self::assertSame('Mreza solidarnosti za prosvetu', $data['existingProjectName']);
         self::assertSame(
-            [['type' => self::BANK, 'amount' => 5000, 'currency' => 1]],
-            $data['existingPaymentMethods'],
+            [1 => ['methods' => [self::BANK], 'amount' => 5000, 'currency' => 1]],
+            $data['existingPledges'],
         );
     }
 
@@ -104,13 +105,7 @@ final class DonateViewFilterTest extends TestCase
         $data = $this->filterFor($donor);
 
         self::assertSame(1, $data['existingProjectId']);
-        self::assertSame(
-            [
-                ['type' => self::BANK, 'amount' => 5000, 'currency' => 1],
-                ['type' => self::WIRE, 'amount' => 100, 'currency' => 2],
-            ],
-            $data['existingPaymentMethods'],
-        );
+        self::assertSame([self::BANK, self::WIRE], $data['existingPledges'][1]['methods']);
     }
 
     // ---- a donor pledged to both projects ----------------------------------
@@ -129,19 +124,26 @@ final class DonateViewFilterTest extends TestCase
         self::assertSame('Oba pravca podrške', $data['existingProjectName']);
     }
 
-    public function testOnlyTheFirstProjectsAmountsArePrefilled(): void
+    public function testADonorPledgedToBothKeepsEachProjectsOwnPledge(): void
     {
-        // The form edits one project at a time, so mixing both projects' amounts into the
-        // prefill would show the donor numbers they never pledged for that direction.
+        // The page only has the MSP card. Reported as "both", such a donor matched no card and
+        // got an empty form, as if nothing had ever been saved.
+        $msp = $this->project(1, 'MSP');
         $donor = $this->donor(
-            $this->paymentMethod($this->project(1, 'MSP'), self::BANK, 5000, 1),
-            $this->paymentMethod($this->project(2, 'MSPR'), self::BANK, 3000, 1),
+            $this->paymentMethod($msp, self::WESTERN_UNION, 10, 2),
+            $this->paymentMethod($this->project(2, 'MSPR'), self::WESTERN_UNION, 20, 2),
+            $this->paymentMethod($msp, self::WESTERN_UNION, 100, 2),
         );
 
-        $data = $this->filterFor($donor);
-
-        self::assertCount(1, $data['existingPaymentMethods']);
-        self::assertSame(5000, $data['existingPaymentMethods'][0]['amount']);
+        self::assertSame(
+            [
+                // The same method twice is one tick on the form; the amounts add up, as they
+                // do in the allocator.
+                1 => ['methods' => [self::WESTERN_UNION], 'amount' => 110, 'currency' => 2],
+                2 => ['methods' => [self::WESTERN_UNION], 'amount' => 20, 'currency' => 2],
+            ],
+            $this->filterFor($donor)['existingPledges'],
+        );
     }
 
     // ---- the unmet-needs hint ----------------------------------------------
@@ -240,7 +242,7 @@ final class DonateViewFilterTest extends TestCase
             $this->paymentMethod($project, self::WIRE, 0, 2),
         ));
 
-        self::assertSame([5000, 1], [$data['existingAmount'], $data['existingCurrency']]);
+        self::assertSame([5000, 1], [$data['existingPledges'][1]['amount'], $data['existingPledges'][1]['currency']]);
     }
 
     public function testSeparateOlderPledgesAreAddedUpInDinars(): void
@@ -251,7 +253,7 @@ final class DonateViewFilterTest extends TestCase
             $this->paymentMethod($project, self::WIRE, 100, 2),
         ));
 
-        self::assertSame([5000 + 11750, 1], [$data['existingAmount'], $data['existingCurrency']]);
+        self::assertSame([5000 + 11750, 1], [$data['existingPledges'][1]['amount'], $data['existingPledges'][1]['currency']]);
     }
 
     public function testAEuroOnlyPledgeStaysInEuros(): void
@@ -260,6 +262,6 @@ final class DonateViewFilterTest extends TestCase
             $this->paymentMethod($this->project(1, 'MSP'), self::WIRE, 100, 2),
         ));
 
-        self::assertSame([100, 2], [$data['existingAmount'], $data['existingCurrency']]);
+        self::assertSame([100, 2], [$data['existingPledges'][1]['amount'], $data['existingPledges'][1]['currency']]);
     }
 }

@@ -210,8 +210,7 @@ final class DonorRepositoryTest extends IntegrationTestCase
 
     public function testAnUnknownProjectIsSkippedSilently(): void
     {
-        // Also current behaviour worth pinning: nothing is written, but the earlier pledge
-        // has already been deleted by then, so the donor is left with nothing.
+        // Nothing is written, and the pledge to the known project is not touched.
         $this->createProjectWithId(1, 'MSP');
         $donor = $this->createDonor();
         $this->repo()->updateDonationData($this->pledge($donor, 1, [1 => ['amount' => 5000, 'currency' => 1]]));
@@ -219,8 +218,40 @@ final class DonorRepositoryTest extends IntegrationTestCase
         $this->repo()->updateDonationData($this->pledge($donor, 999, [1 => ['amount' => 5000, 'currency' => 1]]));
 
         $donor = $this->reloadDonor($donor);
-        self::assertCount(0, $donor->paymentMethods);
-        self::assertCount(0, $donor->projects);
+        self::assertCount(1, $donor->paymentMethods);
+        self::assertCount(1, $donor->projects);
+    }
+
+    public function testSavingOneProjectKeepsThePledgeToTheOther(): void
+    {
+        $this->createProjectWithId(1, 'MSP');
+        $this->createProjectWithId(2, 'MSPR');
+        $donor = $this->createDonor();
+        $this->repo()->updateDonationData($this->pledge($donor, -1, [3 => ['amount' => 10, 'currency' => 2]]));
+
+        $this->repo()->updateDonationData($this->pledge($donor, 1, [3 => ['amount' => 50, 'currency' => 2]]));
+
+        $donor = $this->reloadDonor($donor);
+        $amounts = [];
+        foreach ($donor->paymentMethods as $paymentMethod) {
+            $amounts[$paymentMethod->project->getId()][] = $paymentMethod->amount;
+        }
+        ksort($amounts);
+        self::assertSame([1 => [50], 2 => [10]], $amounts);
+        self::assertCount(2, $donor->projects);
+    }
+
+    public function testCancellingRemovesThePledgesToEveryProject(): void
+    {
+        // The page shows no MSPR card, so a donor who empties the form has no other way out.
+        $this->createProjectWithId(1, 'MSP');
+        $this->createProjectWithId(2, 'MSPR');
+        $donor = $this->createDonor();
+        $this->repo()->updateDonationData($this->pledge($donor, -1, [3 => ['amount' => 10, 'currency' => 2]]));
+
+        $this->repo()->updateDonationData($this->pledge($donor, 1, []));
+
+        self::assertCount(0, $this->reloadDonor($donor)->paymentMethods);
     }
 
     // ---- rotation: least recently allocated first -------------------------------

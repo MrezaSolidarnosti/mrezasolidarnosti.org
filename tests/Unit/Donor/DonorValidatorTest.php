@@ -35,4 +35,33 @@ final class DonorValidatorTest extends TestCase
         ]));
         self::assertArrayHasKey('email', $validator->getMessages());
     }
+
+    public function testTheSameMethodTwiceForOneProjectIsRejected(): void
+    {
+        $validator = new DonorValidator(new CsrfTrueStub());
+
+        self::assertFalse($validator->isValid($this->withMethods([1, 3, 1], [2, 3, 1], [1, 3, 1])));
+        self::assertArrayHasKey('paymentMethods', $validator->getMessages());
+    }
+
+    public function testMethodsThatDifferInProjectTypeOrFrequencyPass(): void
+    {
+        $validator = new DonorValidator(new CsrfTrueStub());
+
+        self::assertTrue($validator->isValid($this->withMethods([1, 3, 1], [2, 3, 1], [1, 4, 1], [1, 3, 0])));
+    }
+
+    /** @param array{int, int, int} ...$methods project, type, monthly */
+    private function withMethods(array ...$methods): array
+    {
+        return [
+            'email' => 'donor@example.com',
+            'firstName' => 'Ada',
+            'lastName' => 'Lovelace',
+            'paymentMethods' => array_map(
+                static fn (array $m) => ['project' => $m[0], 'type' => $m[1], 'monthly' => $m[2], 'amount' => 10],
+                $methods,
+            ),
+        ];
+    }
 }

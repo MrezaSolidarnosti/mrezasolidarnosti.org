@@ -1,4 +1,4 @@
-import Donate from "./donate/Donate.js?v=1.0.2";
+import Donate from "./donate/Donate.js?v=1.0.3";
 
 document.addEventListener('DOMContentLoaded', () => {
     const donate = new Donate({

@@ -223,10 +223,7 @@
         </div>
     </form>
     <script type="application/json" id="donationExistingData"><?=json_encode([
-        'projectId' => $block['existingProjectId'] ?? null,
-        'paymentMethods' => $block['existingPaymentMethods'] ?? [],
-        'amount' => $block['existingAmount'] ?? null,
-        'currency' => $block['existingCurrency'] ?? null,
+        'pledges' => (object) ($block['existingPledges'] ?? []),
     ])?></script>
-    <script type="module" src="<?=FRONT_ASSET_URL?>/js/donate.js?v=1.0.2"></script>
+    <script type="module" src="<?=FRONT_ASSET_URL?>/js/donate.js?v=1.0.3"></script>
 <?php endif; ?>

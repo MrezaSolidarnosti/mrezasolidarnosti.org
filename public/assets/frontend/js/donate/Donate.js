@@ -1,6 +1,6 @@
 import Project from "./Project.js?v=0.0.9";
 import EventEmitter from "../EventEmitter/EventEmitter.js?v=0.0.9";
-import Form from "./Form.js?v=1.1.0";
+import Form from "./Form.js?v=1.1.1";
 import Translator from "../Translator/Translator.js";
 
 export default class Donate {
@@ -61,43 +61,43 @@ export default class Donate {
     }
 
     #preselectExistingProject() {
-        const existingData = this.#getExistingData();
-        if (!existingData || existingData.projectId === null || existingData.projectId === undefined) {
-            return;
+        const project = this.#pledgedProject();
+        if (project) {
+            this.selectProject(project.projectId);
         }
-        this.selectProject(existingData.projectId);
     }
 
     /**
-     * Hand the donor's saved monthly amounts to the form, but only when they opened the
-     * card they are already pledged to — the amounts belong to that project, so
-     * prefilling them into a different one would misrepresent the pledge.
+     * Hand the donor's saved monthly pledge to the form, but only the one made to the card
+     * they opened: another project's amount would misrepresent the pledge.
      */
     #prefillIfSaved(project) {
-        const existingData = this.#getExistingData();
-        if (!existingData || String(existingData.projectId) !== project.projectId) {
-            return;
+        const pledge = this.#pledgeFor(project);
+        if (pledge) {
+            this.eventEmitter.emit('prefillForm', pledge);
         }
-        this.eventEmitter.emit('prefillForm', existingData);
     }
 
     /**
      * A donor who already has a saved pledge for a project on this page skips the card
-     * step and lands straight in its form, prefilled. Pledges to a project without a card
-     * (repression, or both) find no match here and keep the card step. The showForm
-     * listener does the prefill, so it is not emitted again here.
+     * step and lands straight in its form, prefilled - also when they are pledged to other
+     * projects as well. A pledge only to a project without a card (repression) keeps the
+     * card step. The showForm listener does the prefill, so it is not emitted here.
      */
     #openExistingProject() {
-        const existingData = this.#getExistingData();
-        if (!existingData || existingData.projectId === null || existingData.projectId === undefined
-            || !(existingData.paymentMethods ?? []).length) {
-            return;
+        const project = this.#pledgedProject();
+        if (project) {
+            this.eventEmitter.emit('showForm', project);
         }
-        const project = this.#projects.find((project) => project.projectId === String(existingData.projectId));
-        if (!project) {
-            return;
-        }
-        this.eventEmitter.emit('showForm', project);
+    }
+
+    /** The first card on the page the donor has a saved pledge for. */
+    #pledgedProject() {
+        return this.#projects.find((project) => this.#pledgeFor(project));
+    }
+
+    #pledgeFor(project) {
+        return this.#getExistingData()?.pledges?.[project.projectId];
     }
 
     #getExistingData() {

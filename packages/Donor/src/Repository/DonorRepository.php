@@ -1,6 +1,7 @@
 <?php
 namespace Solidarity\Donor\Repository;
 
+use Doctrine\DBAL\LockMode;
 use Doctrine\ORM\EntityManagerInterface;
 use Skeletor\Core\Login\Repository\LoginRepositoryInterface;
 use Solidarity\Donor\Entity\Donor;
@@ -222,9 +223,26 @@ class DonorRepository extends TableViewRepository implements LoginRepositoryInte
         return (int) $count > 0;
     }
 
+    /**
+     * Replace the donor's pledge to the posted project with the one posted.
+     *
+     * Pledges to other projects stay: the page has no card for them, so the donor could not
+     * have meant to change them. An emptied form is different. That is how a donor cancels,
+     * and nowhere else on the site can they, so it removes everything.
+     *
+     * The donor's row is locked while it happens. Two saves at once would otherwise both delete
+     * the old rows and both add their own, leaving the same payment method in there twice.
+     */
     public function updateDonationData(array $data): void
     {
-        $donor = $this->entityManager->getRepository(Donor::class)->find($data['donorId']);
+        $this->entityManager->wrapInTransaction(function () use ($data): void {
+            $this->replaceDonationData($data);
+        });
+    }
+
+    private function replaceDonationData(array $data): void
+    {
+        $donor = $this->entityManager->find(Donor::class, $data['donorId'], LockMode::PESSIMISTIC_WRITE);
         if (!$donor) {
             return;
         }
@@ -234,12 +252,17 @@ class DonorRepository extends TableViewRepository implements LoginRepositoryInte
         $projectRepository = $this->entityManager->getRepository(Project::class);
         $paymentMethodRepository = $this->entityManager->getRepository(PaymentMethod::class);
 
+        $isCancelling = $data['paymentData'] === [];
         $existingPaymentMethods = $paymentMethodRepository->findBy(['donor' => $donor]);
         foreach ($existingPaymentMethods as $existingPaymentMethod) {
-            $this->entityManager->remove($existingPaymentMethod);
+            if ($isCancelling || in_array($existingPaymentMethod->project->getId(), $projectIds, true)) {
+                $this->entityManager->remove($existingPaymentMethod);
+            }
         }
 
-        $donor->projects->clear();
+        if ($isCancelling) {
+            $donor->projects->clear();
+        }
 
         foreach ($projectIds as $projectId) {
             $project = $projectRepository->find($projectId);
@@ -261,7 +284,9 @@ class DonorRepository extends TableViewRepository implements LoginRepositoryInte
                 $this->entityManager->persist($paymentMethod);
             }
 
-            $donor->projects->add($project);
+            if (!$donor->projects->contains($project)) {
+                $donor->projects->add($project);
+            }
         }
 
         $this->entityManager->flush();

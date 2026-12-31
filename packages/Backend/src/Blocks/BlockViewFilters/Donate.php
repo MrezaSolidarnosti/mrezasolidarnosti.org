@@ -20,9 +20,7 @@ class Donate implements BlockViewFilterInterface
     public function filter(array $data): array
     {
         $data['existingProjectId'] = null;
-        $data['existingPaymentMethods'] = [];
-        $data['existingAmount'] = null;
-        $data['existingCurrency'] = null;
+        $data['existingPledges'] = [];
         $data['hasUnmetNeeds'] = false;
         if (!$this->session->isDonor()) {
             return $data;
@@ -47,15 +45,16 @@ class Donate implements BlockViewFilterInterface
         $data['existingProjectId'] = count($projectIds) === 1 ? $projectIds[0] : -1;
         $representativeProjectId = $projectIds[0];
 
-        foreach ($paymentMethodsByProject[$representativeProjectId] as $paymentMethod) {
-            $data['existingPaymentMethods'][] = [
-                'type' => $paymentMethod->type,
-                'amount' => $paymentMethod->amount,
-                'currency' => $paymentMethod->currency,
+        // Per project, because the page has a card per project: a donor pledged to both still
+        // has to find their own amount behind the one card there is.
+        foreach ($paymentMethodsByProject as $projectId => $paymentMethods) {
+            [$amount, $currency] = $this->total($paymentMethods);
+            $data['existingPledges'][$projectId] = [
+                'methods' => array_values(array_unique(array_map(static fn ($pm) => $pm->type, $paymentMethods))),
+                'amount' => $amount,
+                'currency' => $currency,
             ];
         }
-
-        [$data['existingAmount'], $data['existingCurrency']] = $this->total($paymentMethodsByProject[$representativeProjectId]);
 
         $data['existingProjectName'] = $data['existingProjectId'] === -1
             ? 'Oba pravca podrške'
