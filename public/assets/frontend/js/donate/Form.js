@@ -28,6 +28,8 @@ export default class Form {
     #presetsContainer;
     #projectInput;
     #messagesContainer;
+    // A second click while the first is on its way would save, or create, everything twice.
+    #submitting = false;
     #currentMode = 'monthly';
     #currentCurrency = RSD;
     // A donor with a saved pledge may submit the monthly form empty: that withdraws it.
@@ -99,7 +101,7 @@ export default class Form {
     // Pre-fills the donor's saved monthly pledge. The one-time action persists nothing, so
     // there is never anything else to restore.
     #prefill(data) {
-        const methods = (data.paymentMethods ?? []).map((method) => String(method.type));
+        const methods = (data.methods ?? []).map(String);
         const values = this.#emptyValues();
         values.methods = methods;
         if (data.amount) {
@@ -229,56 +231,76 @@ export default class Form {
 
         this.#form.addEventListener('submit', async (e) => {
             e.preventDefault();
-            this.#messagesContainer.innerHTML = '';
-            // Retargeted by #applyMode: the monthly pledge and the one-time instruction are
-            // different endpoints. (Deliberately not e.submitter.formAction — with no
-            // formaction attribute that getter returns the document URL, not the form's.)
-            const action = this.#form.action;
-            const res = await fetch(action, {
-                method: 'POST',
-                body: new FormData(this.#form)
-            });
-            // A 400/401 still carries a JSON body with the errors to show, so status alone
-            // is not the check — only a body we cannot parse (a 404's or a fatal's HTML) is
-            // unrecoverable. Without this the rejected json() killed the handler silently.
-            let resData;
-            try {
-                resData = await res.json();
-            } catch (parseError) {
-                console.error(`${action} responded ${res.status} with a non-JSON body`, parseError);
-                this.#messagesContainer.appendChild(this.#getMessageElement(
-                    Translator.translate('Došlo je do greške, pokušajte ponovo.'),
-                    'error'
-                ));
-                this.#scrollToMessagesContainer();
+            if (this.#submitting) {
                 return;
             }
-            if(!resData.success) {
-                if(resData.data.errors.length) {
-                    resData.data.errors.forEach((error) => {
-                        if (Array.isArray(error)) {
-                            error.forEach((errorEntry) => {
-                                this.#messagesContainer.appendChild(this.#getMessageElement(errorEntry, 'error'));
-                            });
-                            this.#scrollToMessagesContainer();
-                        } else {
-                            this.#messagesContainer.appendChild(this.#getMessageElement(error, 'error'));
-                            this.#scrollToMessagesContainer();
-                        }
-                    });
-                }
-            } else {
-                // A save is the only thing that moves the donor's chosen direction — merely
-                // opening a card and closing it must leave the previous choice alone.
-                this.eventEmitter.emit('donationSaved', this.#projectInput.value);
-                if(resData?.data?.redirect) {
-                    window.location.href = resData.data.redirect;
-                }
-            }
-            if(resData.data.token) {
-                this.#replaceCsrf(resData.data.token);
+            this.#submitting = true;
+            let leaving = false;
+            try {
+                leaving = await this.#submit();
+            } finally {
+                this.#submitting = leaving;
             }
         });
+        // The back button can bring this page back exactly as it was left: locked.
+        window.addEventListener('pageshow', () => {
+            this.#submitting = false;
+        });
+    }
+
+    /** @returns {Promise<boolean>} true when the browser is on its way to another page */
+    async #submit() {
+        this.#messagesContainer.innerHTML = '';
+        // Retargeted by #applyMode: the monthly pledge and the one-time instruction are
+        // different endpoints. (Deliberately not e.submitter.formAction — with no
+        // formaction attribute that getter returns the document URL, not the form's.)
+        const action = this.#form.action;
+        const res = await fetch(action, {
+            method: 'POST',
+            body: new FormData(this.#form)
+        });
+        // A 400/401 still carries a JSON body with the errors to show, so status alone
+        // is not the check — only a body we cannot parse (a 404's or a fatal's HTML) is
+        // unrecoverable. Without this the rejected json() killed the handler silently.
+        let resData;
+        try {
+            resData = await res.json();
+        } catch (parseError) {
+            console.error(`${action} responded ${res.status} with a non-JSON body`, parseError);
+            this.#messagesContainer.appendChild(this.#getMessageElement(
+                Translator.translate('Došlo je do greške, pokušajte ponovo.'),
+                'error'
+            ));
+            this.#scrollToMessagesContainer();
+            return false;
+        }
+        if(!resData.success) {
+            if(resData.data.errors.length) {
+                resData.data.errors.forEach((error) => {
+                    if (Array.isArray(error)) {
+                        error.forEach((errorEntry) => {
+                            this.#messagesContainer.appendChild(this.#getMessageElement(errorEntry, 'error'));
+                        });
+                        this.#scrollToMessagesContainer();
+                    } else {
+                        this.#messagesContainer.appendChild(this.#getMessageElement(error, 'error'));
+                        this.#scrollToMessagesContainer();
+                    }
+                });
+            }
+        } else {
+            // A save is the only thing that moves the donor's chosen direction — merely
+            // opening a card and closing it must leave the previous choice alone.
+            this.eventEmitter.emit('donationSaved', this.#projectInput.value);
+            if(resData?.data?.redirect) {
+                window.location.href = resData.data.redirect;
+                return true;
+            }
+        }
+        if(resData.data.token) {
+            this.#replaceCsrf(resData.data.token);
+        }
+        return false;
     }
 
     #scrollToMessagesContainer() {
